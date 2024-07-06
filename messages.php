@@ -1,0 +1,57 @@
+<?php
+session_start();
+require_once('./ChatGAssistant.php');
+require_once('./config.php');
+
+use ChatGPTA\ChatGAssistant;
+
+$openai = new ChatGAssistant(OPENAI_API_KEY);
+if (isset($_POST['action'])) {
+  $tid = trim($_GET['tid']);
+  if ($_GET['action'] == 'delete') {
+    $mid = trim($_GET['mid']);
+    $data = $openai->remove_message($tid, $mid);
+    $_SESSION['response']['msg'] = 'Message deleted successfully, MessageID <strong>' . $data['id'] . '</strong>';
+    header('Location: ' . $_SERVER['PHP_SELF']);
+    die;
+  }
+  $messages = $openai->list_messages($tid);
+}
+
+include('header.php');
+?>
+<div class="col-sm-12 col-md-10 mx-auto">
+  <?php if (!empty($_SESSION['response']['msg'])): ?>
+    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
+  <?php endif; ?>
+
+  <div class="table-responsive">
+    <table class="table table-bordered table-striped table-hover">
+      <thead>
+        <tr>
+          <th scope="col">MessageID</th>
+          <th scope="col">Message</th>
+          <th scope="col">Created</th>
+          <th scope="col">Thread</th>
+          <th scope="col">Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        <?php if (isset($messages['data'])): ?>
+          <?php foreach ($messages['data'] as $message): ?>
+            <tr>
+              <th scope="row"><?php echo $message['id']; ?></th>
+              <td><?php echo $message['content']['text']['value']; ?></td>
+              <td><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
+              <td><?php echo $message['thread_id']; ?></td>
+              <td><a href="./messages.php?action=modify&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+            </tr>
+          <?php endforeach; ?>
+        <?php endif; ?>
+      </tbody>
+    </table>
+  </div>
+</div>
+<?php
+session_destroy();
+include('footer.php');
