@@ -5,17 +5,24 @@ require_once('./config.php');
 
 use ChatGPTA\ChatGAssistant;
 
+$openai = new ChatGAssistant(OPENAI_API_KEY);
+if (isset($_GET['action'])) {
+  if ($_GET['action'] == 'modify') {
+    $aid = trim($_GET['id']);
+    $assistant = $openai->get_assistant($aid);
+  }
+}
 if (isset($_POST['submit'])) {
   $name_str = trim($_POST['assistant_name']);
   if (empty($name_str)) {
-    $_SESSION['validation']['name'] = 'Please enter a name for Assistant';
+    $_SESSION['validation']['name'] = 'Please enter a name for assistant';
   } else {
     $_SESSION['validation']['name'] = '';
   }
   $name = filter_var($name_str, FILTER_SANITIZE_STRING);
   $instruction_str = trim($_POST['instructions']);
   if (empty($instruction_str)) {
-    $_SESSION['validation']['instruction'] = 'Please enter instructions for Assistant';
+    $_SESSION['validation']['instruction'] = 'Please enter instructions for assistant';
   } else {
     $_SESSION['validation']['instruction'] = '';
   }
@@ -41,15 +48,30 @@ if (isset($_POST['submit'])) {
   }
   $model = filter_var($model_str, FILTER_SANITIZE_STRING);
   if (empty(array_filter($_SESSION['validation']))) {
-    $openai = new ChatGAssistant(OPENAI_API_KEY);
-    $assistantID = $openai->create_assistant(
-            $name,
-            $instruction,
-            $tools,
-            $model
-    );
-    if (!empty($assistantID)) {
-      $_SESSION['response']['msg'] = 'Assistant created successfully, AssistantID <strong>' . $assistantID . '</strong>';
+    if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
+      $asst_id = $_POST['asst_id'];
+      $response = $openai->modify_assistant(
+              $asst_id,
+              $name,
+              $instruction,
+              $tools,
+              $model
+      );
+      $msg = 'modified';
+    } else {
+      $response = $openai->create_assistant(
+              $name,
+              $instruction,
+              $tools,
+              $model
+      );
+      $msg = 'created';
+    }
+
+    if (!empty($response)) {
+      $_SESSION['response']['msg'] = 'Assistant ' . $msg . ' successfully, AssistantID <strong>' . $response['id'] . '</strong>';
+      header('Location: ./assistants.php');
+      die;
     }
   }
 }
@@ -63,26 +85,30 @@ include('header.php');
     <div class="mb-3 row">
       <label for="AssistantName" class="col-sm-2 col-form-label">Assistant Name</label>
       <div class="col-sm-10">
-        <input type="text" class="form-control shadow-none" name="assistant_name">
+        <input type="text" class="form-control shadow-none" name="assistant_name" value="<?php echo isset($assistant)
+            ? $assistant['name'] : '';
+  ?>">
 
         <?php if (!empty($_SESSION['validation']['name'])): ?>
           <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['name']; ?></div>
         <?php else: ?>
           <div class="form-text">Provide any name for your assistant</div>
-        <?php endif; ?>
+<?php endif; ?>
       </div>
 
     </div>
     <div class="mb-3 row">
       <label for="Instructions" class="col-sm-2 col-form-label">Instructions</label>
       <div class="col-sm-10">
-        <textarea class="form-control shadow-none" name="instructions"></textarea>
+        <textarea class="form-control shadow-none" name="instructions"><?php echo isset($assistant)
+          ? trim($assistant['instructions']) : '';
+?></textarea>
 
         <?php if (!empty($_SESSION['validation']['instruction'])): ?>
           <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['instruction']; ?></div>
         <?php else: ?>
           <div class="form-text">Provide instruction for your assistant</div>
-        <?php endif; ?>
+<?php endif; ?>
       </div>
     </div>
     <div class="mb-3 row">
@@ -96,7 +122,7 @@ include('header.php');
         </select>
         <?php if (!empty($_SESSION['validation']['tool'])): ?>
           <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool']; ?></div>
-        <?php endif; ?>
+<?php endif; ?>
       </div>
 
     </div>
@@ -111,10 +137,13 @@ include('header.php');
         </select>
         <?php if (!empty($_SESSION['validation']['model'])): ?>
           <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['model']; ?></div>
-        <?php endif; ?>
+<?php endif; ?>
       </div>
     </div>
     <div class="mb-3 row">
+      <input name="asst_id" type="hidden" value="<?php echo isset($assistant) ? $assistant['id']
+          : '';
+?>">
       <input name="submit" type="submit" class="btn btn-dark btn-md" value="Create">
     </div>
   </form>
@@ -129,6 +158,14 @@ session_destroy();
       allowClear: true,
       multiple: true
     });
+<?php if (isset($assistant)): ?>
+      var multiTool = [<?php echo isset($assistant['tools']) ? json_encode(array_values(array_column($assistant['tools'], 'type')))
+            : '';
+  ?>];
+      $('.select2').val(multiTool).trigger('change');
+      var selectedModel = '<?php echo $assistant['model']; ?>';
+      $('.select2-model').val(selectedModel).trigger('change');
+<?php endif; ?>
     $('.select2-model').select2({
       placeholder: 'Please choose a Model'
     });

@@ -6,7 +6,7 @@ require_once('./config.php');
 use ChatGPTA\ChatGAssistant;
 
 $openai = new ChatGAssistant(OPENAI_API_KEY);
-if (isset($_POST['action'])) {
+if (isset($_GET['action'])) {
   $tid = trim($_GET['tid']);
   if ($_GET['action'] == 'delete') {
     $mid = trim($_GET['mid']);
@@ -16,11 +16,13 @@ if (isset($_POST['action'])) {
     die;
   }
   $messages = $openai->list_messages($tid);
+}else{
+  $_SESSION['response']['msg'] = 'Wrong link. Thread not available';
 }
 
 include('header.php');
 ?>
-<div class="col-sm-12 col-md-10 mx-auto">
+<div class="col-sm-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
@@ -38,10 +40,11 @@ include('header.php');
       </thead>
       <tbody>
         <?php if (isset($messages['data'])): ?>
-          <?php foreach ($messages['data'] as $message): ?>
+          <?php foreach ($messages['data'] as $message):
+            ?>
             <tr>
               <th scope="row"><?php echo $message['id']; ?></th>
-              <td><?php echo $message['content']['text']['value']; ?></td>
+              <td><?php foreach($message['content'] as $c){echo $c['type'].': '.$c['text']['value'].'<br/>';} ?></td>
               <td><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
               <td><?php echo $message['thread_id']; ?></td>
               <td><a href="./messages.php?action=modify&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>

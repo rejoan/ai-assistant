@@ -42,12 +42,17 @@ class ChatGAssistant {
         'model' => $model,
         'tools' => $tools
     ));
+    return $response;
+  }
 
-    if (empty($response['id'])) {
-      throw new \Exception('Unable to create a assistant');
-    }
-    $this->assistant_id = $response['id'];
-    return $response['id'];
+  /**
+   * get assistant
+   * @param type $assistant_id
+   * @return type
+   */
+  public function get_assistant($assistant_id) {
+    $response = $this->send_get_request('/assistants/' . $assistant_id);
+    return $response;
   }
 
   /**
@@ -58,25 +63,16 @@ class ChatGAssistant {
    * @return string
    * @throws \Exception
    */
-  public function modify_assistant($name, $instructions, $tools) {
-    if (!$this->assistant_id) {
-      throw new \Exception(
-                      'You need to provide a assistant_id or create an assistant.'
-      );
-    }
-
-    $response = $this->send_post_request("/assistants/{$this->assistant_id}", array(
+  public function modify_assistant($assistant_id, $name, $instructions, $tools, $model
+          = 'gpt-4o') {
+    $response = $this->send_post_request('/assistants/' . $assistant_id, array(
         'name' => $name,
         'instructions' => $instructions,
-        'model' => 'gpt-4o',
+        'model' => $model,
         'tools' => $tools
     ));
 
-    if (empty($response['id'])) {
-      throw new \Exception('Unable to create a assistant');
-    }
-    $this->assistant_id = $response['id'];
-    return $response['id'];
+    return $response;
   }
 
   /**

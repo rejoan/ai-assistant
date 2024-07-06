@@ -131,7 +131,7 @@
   </symbol>
   </svg>
 
-  <div class="container py-3">
+  <div class="container">
     <header>
       <div class="d-flex flex-column flex-md-row align-items-center pb-3 mb-4 border-bottom">
         <a href="./" class="d-flex align-items-center link-body-emphasis text-decoration-none">
@@ -180,4 +180,4 @@
     </header>
 
     <main>
-      <div class="row row-cols-1 row-cols-md-3 mb-3">
+      <div class="row mb-3">

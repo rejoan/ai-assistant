@@ -54,7 +54,7 @@ $threads = file_get_contents($filename);
 $threadsArr = json_decode($threads, true);
 include('header.php');
 ?>
-<div class="col-sm-12 col-md-10 mx-auto">
+<div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
@@ -74,7 +74,7 @@ include('header.php');
             <tr>
               <th scope="row"><?php echo $thread['id']; ?></th>
               <td><?php echo date('d, M Y h:i A', $thread['created_at']); ?></td>
-              <td><a href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a href="./threads.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a>  <a title="Modify Thread" href="./threads.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a title="Delete Thread" class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

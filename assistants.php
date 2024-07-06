@@ -16,24 +16,13 @@ if (isset($_GET['action'])) {
       die;
     }
   }
-  if ($_GET['action'] == 'modify') {
-    echo 'In progress';
-    header('Location: ' . $_SERVER['PHP_SELF']);
-    die;
-    $id = trim($_GET['id']);
-    $data = $openai->modify_assistant($id);
-    if ($data['deleted']) {
-      $_SESSION['response']['msg'] = 'Assistant modified successfully, AssistantID <strong>' . $data['id'] . '</strong>';
-      header('Location: ' . $_SERVER['PHP_SELF']);
-      die;
-    }
-  }
+
 }
 $assistants = $openai->list_assistants();
 
 include('header.php');
 ?>
-<div class="col-sm-12 col-md-10 mx-auto">
+<div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
@@ -57,7 +46,7 @@ include('header.php');
             <td><?php echo date('d, M Y h:i A', $assistant['created_at']); ?></td>
             <td><?php echo $assistant['model']; ?></td>
             <td><?php echo $assistant['instructions']; ?></td>
-            <td><a href="./assistants.php?action=modify&id=<?php echo $assistant['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./assistants.php?action=delete&id=<?php echo $assistant['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+            <td><a href="./create-assistant.php?action=modify&id=<?php echo $assistant['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./assistants.php?action=delete&id=<?php echo $assistant['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

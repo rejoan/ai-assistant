@@ -15,7 +15,7 @@ if (isset($_POST['submit'])) {
   $content = filter_var($content_str, FILTER_SANITIZE_STRING);
   $thread_str = trim($_POST['thread']);
   if (empty($thread_str)) {
-    $_SESSION['validation']['thread'] = 'Please choose a thread for message';
+    $_SESSION['validation']['thread'] = 'Thread required for message';
   } else {
     $_SESSION['validation']['thread'] = '';
   }
@@ -24,11 +24,13 @@ if (isset($_POST['submit'])) {
   if (empty(array_filter($_SESSION['validation']))) {
     $openai = new ChatGAssistant(OPENAI_API_KEY);
     $data = $openai->add_message(
-            $content,
-            $thread
+            $thread,
+            $content
     );
     if (!empty($data['id'])) {
       $_SESSION['response']['msg'] = 'Message created successfully, MessageID <strong>' . $data['id'] . '</strong>';
+      header('Location: ./messages.php?action=display&tid='.$thread);
+      die;
     }
   }
 }
@@ -43,7 +45,7 @@ $tempArray = json_decode($tds, true);
 
 include('header.php');
 ?>
-<div class="col-sm-12 col-md-10 mx-auto">
+<div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
