@@ -313,16 +313,14 @@ class ChatGAssistant {
     $response = curl_exec($ch);
     $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 
-    if ($errno = curl_errno($ch)) {
-      throw new \Exception(
-                      'CURL failed to call OpenAI API: ' . curl_error($ch),
-                      $errno
-      );
-    } else if ($http_code != 200) {
-      throw new \Exception(
-                      "OpenAI API Returned Unexpected HTTP code $http_code. " . print_r($response, true)
-      );
-    }
+//    if ($errno = curl_errno($ch)) {
+//      $response['curl_err'] = ['detail' => curl_error($ch), 'err_number' => $errno];
+//    } else if ($http_code != 200) {
+//      $response['curl_err'] = ['code' => $http_code, 'err_number' => $errno];
+//      throw new \Exception(
+//                      "OpenAI API Returned Unexpected HTTP code $http_code. " . print_r($response, true)
+//      );
+//    }
     curl_close($ch);
     return json_decode($response, true);
   }

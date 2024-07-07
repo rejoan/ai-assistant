@@ -2,18 +2,10 @@
 session_start();
 require_once('./ChatGAssistant.php');
 require_once('./config.php');
-
+include('header.php');
 use ChatGPTA\ChatGAssistant;
 
 $openai = new ChatGAssistant(OPENAI_API_KEY);
-$filename = './threads.json';
-
-if (!file_exists($filename)) {
-  $threadList = ['threads' => []];
-  file_put_contents($filename, json_encode($threadList));
-}
-$tds = file_get_contents($filename);
-$tempArray = json_decode($tds, true);
 
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
@@ -52,7 +44,6 @@ if (isset($_GET['action'])) {
 }
 $threads = file_get_contents($filename);
 $threadsArr = json_decode($threads, true);
-include('header.php');
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>

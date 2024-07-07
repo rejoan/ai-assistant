@@ -151,7 +151,7 @@
                   <ul class="dropdown-menu">
                     <li><a class="dropdown-item" href="./assistants.php">All</a></li>
                     <li><a class="dropdown-item" href="./create-assistant.php">Create</a></li>
-                    
+
                   </ul>
                 </li>
                 <li class="nav-item dropdown">
@@ -161,20 +161,34 @@
                     <li><a class="dropdown-item" href="./threads.php?action=create">Create</a></li>
                   </ul>
                 </li>
-                
+                <?php
+                $filename = './threads.json';
+
+                if (!file_exists($filename)) {
+                  $threadList = ['threads' => []];
+                  file_put_contents($filename, json_encode($threadList));
+                }
+                $tds = file_get_contents($filename);
+                $tempArray = json_decode($tds, true);
+                $lastThread = end($tempArray['threads']);
+                $threadID = '';
+                if(isset($lastThread['id'])){
+                  $threadID = $lastThread['id'];
+                }
+                ?>
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Messages</a>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="./messages.php">All</a></li>
+                    <li><a class="dropdown-item" href="./messages.php?action=display&tid=<?php echo $threadID;?>">All</a></li>
                     <li><a class="dropdown-item" href="./create-message.php">Create</a></li>
                   </ul>
                 </li>
               </ul>
-              
+
             </div>
           </div>
         </nav>
-        
+
       </div>
 
     </header>

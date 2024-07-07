@@ -9,13 +9,17 @@ $openai = new ChatGAssistant(OPENAI_API_KEY);
 if (isset($_GET['action'])) {
   $tid = trim($_GET['tid']);
   if ($_GET['action'] == 'delete') {
-    $mid = trim($_GET['mid']);
+    $mid = trim($_GET['id']);
     $data = $openai->remove_message($tid, $mid);
     $_SESSION['response']['msg'] = 'Message deleted successfully, MessageID <strong>' . $data['id'] . '</strong>';
-    header('Location: ' . $_SERVER['PHP_SELF']);
+    header('Location: ./messages.php?action=display&tid=' . $tid);
     die;
   }
   $messages = $openai->list_messages($tid);
+  if(!empty($messages['error'])){
+    $_SESSION['response']['msg'] = $messages['error']['message'];
+  }
+  
 }else{
   $_SESSION['response']['msg'] = 'Wrong link. Thread not available';
 }
@@ -47,7 +51,7 @@ include('header.php');
               <td><?php foreach($message['content'] as $c){echo $c['type'].': '.$c['text']['value'].'<br/>';} ?></td>
               <td><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
               <td><?php echo $message['thread_id']; ?></td>
-              <td><a href="./messages.php?action=modify&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a href="./messages.php?action=modify&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>
