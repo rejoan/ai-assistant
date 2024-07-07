@@ -158,20 +158,20 @@
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Assistants</a>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="./assistants.php">All</a></li>
-                    <li><a class="dropdown-item" href="./create-assistant.php">Create</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>assistants.php">All</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>create-assistant.php">Create</a></li>
 
                   </ul>
                 </li>
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Threads</a>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="./threads.php">All</a></li>
-                    <li><a class="dropdown-item" href="./threads.php?action=create">Create</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>threads.php">All</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>threads.php?action=create">Create</a></li>
                   </ul>
                 </li>
                 <?php
-                $filename = './threads.json';
+                $filename = __DIR__.'/threads.json';
 
                 if (!file_exists($filename)) {
                   $threadList = ['threads' => []];
@@ -188,16 +188,16 @@
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Messages</a>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="./messages.php?action=display&tid=<?php echo $threadID; ?>">All</a></li>
-                    <li><a class="dropdown-item" href="./create-message.php">Create</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>messages.php?action=display&tid=<?php echo $threadID; ?>">All</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>create-message.php">Create</a></li>
                   </ul>
                 </li>
 
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Files</a>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="./fops/files.php">All</a></li>
-                    <li><a class="dropdown-item" href="./fops/create-file.php">Create</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>fops/files.php">All</a></li>
+                    <li><a class="dropdown-item" href="<?php echo APP_URL;?>fops/create-file.php">Create</a></li>
                   </ul>
                 </li>
               </ul>

@@ -362,9 +362,8 @@ class ChatGAssistant {
    * @param string $method
    * @return type
    */
-  private function send_post_request($route, $payload = null, $method = 'POST') {
+  private function send_post_request($route, $payload = null, $method = 'POST', $is_file = false) {
     $ch = curl_init();
-
     if (!empty($payload)) {
       curl_setopt(
               $ch,
@@ -386,11 +385,14 @@ class ChatGAssistant {
       curl_setopt($ch, CURLOPT_SSL_VERIFYPEER, false);
       curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     }
-
+    $contentType = 'application/json';
+    if($is_file){
+      $contentType = 'multipart/form-data';
+    }
     curl_setopt($ch, CURLOPT_HTTPHEADER, array(
         "Authorization: Bearer {$this->api_key}",
-        'Content-Type: application/json',
-        'Accept: application/json',
+        'Content-Type: '.$contentType,
+        'Accept: '.$contentType,
         $this->version_header
     ));
     return $this->execute_request($ch);
@@ -445,18 +447,23 @@ class ChatGAssistant {
     return false;
   }
   
-  public function create_file($filename, $purpose){
+  public function create_file($fileName, $purpose, $fileType, $filePath){
     $params = [
-        'file' => curl_file_create($filename),
+        'file' => new \CURLFile($filePath, $fileType),
         'purpose' => $purpose
     ];
-    $response = $this->send_post_request('/files',$params);
+    $response = $this->send_post_request('/files',$params, 'POST', true);
 
     return $response;
   }
   
   public function list_files(){
     $response = $this->send_get_request("/files");
+    return $response;
+  }
+  
+  public function remove_file($file_id){
+    $response = $this->send_post_request('/files/' . $file_id, null, 'DELETE');
     return $response;
   }
 }

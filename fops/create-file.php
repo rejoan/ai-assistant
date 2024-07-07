@@ -1,90 +1,82 @@
 <?php
-session_start();
-require_once('./ChatGAssistant.php');
-require_once('./config.php');
-
-use ChatGPTA\ChatGAssistant;
-
+include('../header.php');
+$button_text = 'Create';
 if (isset($_POST['submit'])) {
-  $content_str = trim($_POST['content']);
-  if (empty($content_str)) {
-    $_SESSION['validation']['content'] = 'Please enter content for message';
+  if (empty($_FILES['doc']['tmp_name'])) {
+    $_SESSION['validation']['doc'] = 'Please select a file';
   } else {
-    $_SESSION['validation']['content'] = '';
+    $_SESSION['validation']['doc'] = '';
   }
-  $content = filter_var($content_str, FILTER_SANITIZE_STRING);
-  $thread_str = trim($_POST['thread']);
-  if (empty($thread_str)) {
-    $_SESSION['validation']['thread'] = 'Thread required for message';
+  $fileName = $_FILES['doc']['name'];
+  $fileType = $_FILES['doc']['type'];
+  $filePath = $_FILES['doc']['tmp_name'];
+  $purpose_str = trim($_POST['purpose']);
+  if (empty($purpose_str)) {
+    $_SESSION['validation']['purpose'] = 'Purpose required for file';
   } else {
-    $_SESSION['validation']['thread'] = '';
+    $_SESSION['validation']['purpose'] = '';
   }
-  $thread = filter_var($thread_str, FILTER_SANITIZE_STRING);
+  $purpose = filter_var($purpose_str, FILTER_SANITIZE_STRING);
 
   if (empty(array_filter($_SESSION['validation']))) {
-    $openai = new ChatGAssistant(OPENAI_API_KEY);
-    $data = $openai->add_message(
-            $thread,
-            $content
+    $data = $openai->create_file(
+            $fileName,
+            $purpose,
+            $fileType,
+            $filePath
     );
+    var_dump($data);return;
     if (!empty($data['id'])) {
-      $_SESSION['response']['msg'] = 'Message created successfully, MessageID <strong>' . $data['id'] . '</strong>';
-      header('Location: ./messages.php?action=display&tid='.$thread);
+      $_SESSION['response']['msg'] = 'File created successfully, FileID <strong>' . $data['id'] . '</strong>';
+      header('Location: ../files.php');
       die;
     }
   }
 }
-$filename = './threads.json';
-if (!file_exists($filename)) {
-  $_SESSION['response']['msg'] = 'Please create a <a href="./threads.php">thread</a> first';
-  header('Location: ./messages.php');
-  die;
-}
-$tds = file_get_contents($filename);
-$tempArray = json_decode($tds, true);
-
-include('header.php');
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
-  <form action="" method="POST">
-    <div class="mb-3 row">
-      <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
-      <div class="col-sm-10">
-        <input type="text" class="form-control shadow-none" name="content">
+  <div class="card">
+    <h5 class="card-header"><?php echo $button_text; ?> File</h5>
+    <div class="card-body">
+      <form action="" method="POST" enctype="multipart/form-data">
+        <div class="mb-3 row">
+          <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
+          <div class="col-sm-10">
+            <input type="file" class="form-control shadow-none" name="doc">
 
-        <?php if (!empty($_SESSION['validation']['content'])): ?>
-          <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
-        <?php else: ?>
-          <div class="form-text">Provide content for your message</div>
-        <?php endif; ?>
-      </div>
+            <?php if (!empty($_SESSION['validation']['doc'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['doc']; ?></div>
+            <?php endif; ?>
+          </div>
+        </div>
 
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Purpose</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none select2" name="purpose">
+              <option></option>
+              <option value="assistants">Assistants</option>
+              <option value="vision">Vision</option>
+              <option value="batch">Batch</option>
+              <option value="fine-tune">Fine Tune</option>
+            </select>
+            <?php if (!empty($_SESSION['validation']['purpose'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label"></label>
+          <div class="col-sm-10">
+            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
+          </div>
+        </div>
+      </form>
     </div>
-
-
-    <div class="mb-3 row">
-      <label class="col-sm-2 col-form-label">Threads</label>
-      <div class="col-sm-10">
-        <select class="form-select shadow-none select2" name="thread">
-          <option></option>
-          <?php if (isset($tempArray['threads'])): ?>
-            <?php foreach ($tempArray['threads'] as $thread): ?>
-              <option value="<?php echo $thread['id']; ?>"><?php echo $thread['id']; ?></option>
-            <?php endforeach; ?>
-          <?php endif; ?>
-        </select>
-        <?php if (!empty($_SESSION['validation']['thread'])): ?>
-          <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
-        <?php endif; ?>
-      </div>
-    </div>
-    <div class="mb-3 row">
-      <input name="submit" type="submit" class="btn btn-dark btn-md" value="Create">
-    </div>
-  </form>
+  </div>
 </div>
 <?php
 session_destroy();
@@ -98,4 +90,4 @@ session_destroy();
   });
 </script>
 <?php
-include('footer.php');
+include('../footer.php');

@@ -79,7 +79,6 @@ if (isset($_POST['submit'])) {
   <div class="card">
     <h5 class="card-header"><?php echo $button_text; ?> Assistant</h5>
     <div class="card-body">
-
       <form action="" method="POST">
         <div class="mb-3 row">
           <label for="AssistantName" class="col-sm-2 col-form-label">Assistant Name</label>
@@ -148,7 +147,6 @@ if (isset($_POST['submit'])) {
             <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
           </div>
         </div>
-
       </form>
     </div>
   </div>

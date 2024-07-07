@@ -5,7 +5,7 @@ if (isset($_GET['action'])) {
     $id = trim($_GET['id']);
     $data = $openai->remove_file($id);
     $_SESSION['response']['msg'] = 'File deleted successfully, FileID <strong>' . $data['id'] . '</strong>';
-    header('Location: ' . $_SERVER['PHP_SELF']);
+    header('Location: ../files.php');
     die;
   }  
 }

@@ -1,6 +1,6 @@
 <?php
 include('header.php');
-
+$button_text = 'Create';
 if (isset($_POST['submit'])) {
   $content_str = trim($_POST['content']);
   if (empty($content_str)) {
@@ -24,60 +24,65 @@ if (isset($_POST['submit'])) {
     );
     if (!empty($data['id'])) {
       $_SESSION['response']['msg'] = 'Message created successfully, MessageID <strong>' . $data['id'] . '</strong>';
-      header('Location: ./messages.php?action=display&tid='.$thread);
+      header('Location: ./messages.php?action=display&tid=' . $thread);
       die;
     }
   }
 }
-$filename = './threads.json';
 if (!file_exists($filename)) {
   $_SESSION['response']['msg'] = 'Please create a <a href="./threads.php">thread</a> first';
   header('Location: ./messages.php');
   die;
 }
-$tds = file_get_contents($filename);
-$tempArray = json_decode($tds, true);
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
-  <form action="" method="POST">
-    <div class="mb-3 row">
-      <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
-      <div class="col-sm-10">
-        <input type="text" class="form-control shadow-none" name="content">
+  <div class="card">
+    <h5 class="card-header"><?php echo $button_text; ?> Message</h5>
+    <div class="card-body">
+      <form action="" method="POST">
+        <div class="mb-3 row">
+          <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
+          <div class="col-sm-10">
+            <input type="text" class="form-control shadow-none" name="content">
 
-        <?php if (!empty($_SESSION['validation']['content'])): ?>
-          <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
-        <?php else: ?>
-          <div class="form-text">Provide content for your message</div>
-        <?php endif; ?>
-      </div>
+            <?php if (!empty($_SESSION['validation']['content'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
+            <?php else: ?>
+              <div class="form-text">Provide content for your message</div>
+            <?php endif; ?>
+          </div>
 
+        </div>
+
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Threads</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none select2" name="thread">
+              <option></option>
+              <?php if (isset($tempArray['threads'])): ?>
+                <?php foreach ($tempArray['threads'] as $thread): ?>
+                  <option value="<?php echo $thread['id']; ?>"><?php echo $thread['id']; ?></option>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </select>
+            <?php if (!empty($_SESSION['validation']['thread'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
+            <?php endif; ?>
+          </div>
+        </div>
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label"></label>
+          <div class="col-sm-10">
+            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
+          </div>
+        </div>
+      </form>
     </div>
-
-
-    <div class="mb-3 row">
-      <label class="col-sm-2 col-form-label">Threads</label>
-      <div class="col-sm-10">
-        <select class="form-select shadow-none select2" name="thread">
-          <option></option>
-          <?php if (isset($tempArray['threads'])): ?>
-            <?php foreach ($tempArray['threads'] as $thread): ?>
-              <option value="<?php echo $thread['id']; ?>"><?php echo $thread['id']; ?></option>
-            <?php endforeach; ?>
-          <?php endif; ?>
-        </select>
-        <?php if (!empty($_SESSION['validation']['thread'])): ?>
-          <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
-        <?php endif; ?>
-      </div>
-    </div>
-    <div class="mb-3 row">
-      <input name="submit" type="submit" class="btn btn-dark btn-md" value="Create">
-    </div>
-  </form>
+  </div>
 </div>
 <?php
 session_destroy();
