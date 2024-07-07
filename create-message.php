@@ -1,9 +1,5 @@
 <?php
-session_start();
-require_once('./ChatGAssistant.php');
-require_once('./config.php');
-
-use ChatGPTA\ChatGAssistant;
+include('header.php');
 
 if (isset($_POST['submit'])) {
   $content_str = trim($_POST['content']);
@@ -22,7 +18,6 @@ if (isset($_POST['submit'])) {
   $thread = filter_var($thread_str, FILTER_SANITIZE_STRING);
 
   if (empty(array_filter($_SESSION['validation']))) {
-    $openai = new ChatGAssistant(OPENAI_API_KEY);
     $data = $openai->add_message(
             $thread,
             $content
@@ -42,8 +37,6 @@ if (!file_exists($filename)) {
 }
 $tds = file_get_contents($filename);
 $tempArray = json_decode($tds, true);
-
-include('header.php');
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>

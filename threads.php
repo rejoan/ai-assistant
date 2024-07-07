@@ -1,12 +1,5 @@
 <?php
-session_start();
-require_once('./ChatGAssistant.php');
-require_once('./config.php');
 include('header.php');
-use ChatGPTA\ChatGAssistant;
-
-$openai = new ChatGAssistant(OPENAI_API_KEY);
-
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
     $_SESSION['response']['msg'] = 'In progress';

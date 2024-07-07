@@ -1,11 +1,5 @@
 <?php
-session_start();
-require_once('./ChatGAssistant.php');
-require_once('./config.php');
-
-use ChatGPTA\ChatGAssistant;
-
-$openai = new ChatGAssistant(OPENAI_API_KEY);
+include('header.php');
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'delete') {
     $id = trim($_GET['id']);
@@ -19,8 +13,6 @@ if (isset($_GET['action'])) {
 
 }
 $assistants = $openai->list_assistants();
-
-include('header.php');
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>

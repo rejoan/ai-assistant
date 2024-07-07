@@ -1,3 +1,12 @@
+  <?php
+  session_start();
+  require_once(__DIR__ .'/ChatGAssistant.php');
+  require_once(__DIR__ .'/config.php');
+
+  use ChatGPTA\ChatGAssistant;
+
+  $openai = new ChatGAssistant(OPENAI_API_KEY);
+  ?>
 <!doctype html>
 <html lang="en" data-bs-theme="auto">
   <head><script src="/docs/5.3/assets/js/color-modes.js"></script>
@@ -12,11 +21,11 @@
     <link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/pricing/">
 
 
-    <link href="./assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
-    <link href="./assets/select2/css/select2.min.css" rel="stylesheet">
-    <link href="./assets/bootstrap/icons/font/bootstrap-icons.min.css" rel="stylesheet">
+    <link href="<?php echo APP_URL;?>assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+    <link href="<?php echo APP_URL;?>assets/select2/css/select2.min.css" rel="stylesheet">
+    <link href="<?php echo APP_URL;?>assets/bootstrap/icons/font/bootstrap-icons.min.css" rel="stylesheet">
     <!-- Custom styles for this template -->
-    <link href="./assets/css/custom.css" rel="stylesheet">
+    <link href="<?php echo APP_URL;?>assets/css/custom.css" rel="stylesheet">
     <!-- Favicons -->
     <link rel="apple-touch-icon" href="/docs/5.3/assets/img/favicons/apple-touch-icon.png" sizes="180x180">
     <link rel="icon" href="/docs/5.3/assets/img/favicons/favicon-32x32.png" sizes="32x32" type="image/png">
@@ -24,7 +33,7 @@
     <link rel="manifest" href="/docs/5.3/assets/img/favicons/manifest.json">
     <link rel="mask-icon" href="/docs/5.3/assets/img/favicons/safari-pinned-tab.svg" color="#712cf9">
     <link rel="icon" href="/docs/5.3/assets/img/favicons/favicon.ico">
-    <script src="./assets/js/jquery-3.7.1.min.js"></script>
+    <script src="<?php echo APP_URL;?>assets/js/jquery-3.7.1.min.js"></script>
     <meta name="theme-color" content="#712cf9">
 
     <style>
@@ -134,7 +143,7 @@
   <div class="container">
     <header>
       <div class="d-flex flex-column flex-md-row align-items-center pb-3 mb-4 border-bottom">
-        <a href="./" class="d-flex align-items-center link-body-emphasis text-decoration-none">
+        <a href="<?php echo APP_URL;?>" class="d-flex align-items-center link-body-emphasis text-decoration-none">
 
           <span class="fs-4">AI Assistant Project</span>
         </a>
@@ -172,15 +181,23 @@
                 $tempArray = json_decode($tds, true);
                 $lastThread = end($tempArray['threads']);
                 $threadID = '';
-                if(isset($lastThread['id'])){
+                if (isset($lastThread['id'])) {
                   $threadID = $lastThread['id'];
                 }
                 ?>
                 <li class="nav-item dropdown">
                   <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Messages</a>
                   <ul class="dropdown-menu">
-                    <li><a class="dropdown-item" href="./messages.php?action=display&tid=<?php echo $threadID;?>">All</a></li>
+                    <li><a class="dropdown-item" href="./messages.php?action=display&tid=<?php echo $threadID; ?>">All</a></li>
                     <li><a class="dropdown-item" href="./create-message.php">Create</a></li>
+                  </ul>
+                </li>
+
+                <li class="nav-item dropdown">
+                  <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Files</a>
+                  <ul class="dropdown-menu">
+                    <li><a class="dropdown-item" href="./fops/files.php">All</a></li>
+                    <li><a class="dropdown-item" href="./fops/create-file.php">Create</a></li>
                   </ul>
                 </li>
               </ul>

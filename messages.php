@@ -1,11 +1,5 @@
 <?php
-session_start();
-require_once('./ChatGAssistant.php');
-require_once('./config.php');
-
-use ChatGPTA\ChatGAssistant;
-
-$openai = new ChatGAssistant(OPENAI_API_KEY);
+include('header.php');
 if (isset($_GET['action'])) {
   $tid = trim($_GET['tid']);
   if ($_GET['action'] == 'delete') {
@@ -23,8 +17,6 @@ if (isset($_GET['action'])) {
 }else{
   $_SESSION['response']['msg'] = 'Wrong link. Thread not available';
 }
-
-include('header.php');
 ?>
 <div class="col-sm-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>

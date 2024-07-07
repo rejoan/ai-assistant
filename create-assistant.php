@@ -1,11 +1,5 @@
 <?php
-session_start();
-require_once('./ChatGAssistant.php');
-require_once('./config.php');
-
-use ChatGPTA\ChatGAssistant;
-
-$openai = new ChatGAssistant(OPENAI_API_KEY);
+include('header.php');
 $button_text = 'Create';
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
@@ -77,7 +71,6 @@ if (isset($_POST['submit'])) {
     }
   }
 }
-include('header.php');
 ?>
 <div class="col-sm-12 col-md-10 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>

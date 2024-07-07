@@ -35,13 +35,18 @@ class ChatGAssistant {
    * @return string
    * @throws \Exception
    */
-  public function create_assistant($name, $instructions, $tools, $model = 'gpt-4o') {
-    $response = $this->send_post_request('/assistants', array(
+  public function create_assistant($name, $instructions, $tools, $model = 'gpt-4o', $tool_resources
+          = []) {
+    $params = array(
         'name' => $name,
         'instructions' => $instructions,
         'model' => $model,
         'tools' => $tools
-    ));
+    );
+    if (!empty($tool_resources)) {
+      $params['tool_resources'] = $tool_resources;
+    }
+    $response = $this->send_post_request('/assistants', $params);
     return $response;
   }
 
@@ -64,13 +69,17 @@ class ChatGAssistant {
    * @throws \Exception
    */
   public function modify_assistant($assistant_id, $name, $instructions, $tools, $model
-          = 'gpt-4o') {
-    $response = $this->send_post_request('/assistants/' . $assistant_id, array(
+          = 'gpt-4o', $tool_resources = []) {
+    $params = array(
         'name' => $name,
         'instructions' => $instructions,
         'model' => $model,
         'tools' => $tools
-    ));
+    );
+    if (!empty($tool_resources)) {
+      $params['tool_resources'] = $tool_resources;
+    }
+    $response = $this->send_post_request('/assistants/' . $assistant_id, $params);
 
     return $response;
   }
@@ -105,8 +114,12 @@ class ChatGAssistant {
    * @return string
    * @throws \Exception
    */
-  public function create_thread() {
-    $response = $this->send_post_request('/threads');
+  public function create_thread($tool_resources = []) {
+    $params = array();
+    if (!empty($tool_resources)) {
+      $params['tool_resources'] = $tool_resources;
+    }
+    $response = $this->send_post_request('/threads', $params);
     return $response;
   }
 
@@ -342,6 +355,13 @@ class ChatGAssistant {
     return $this->execute_request($ch);
   }
 
+  /**
+   * send curl post request
+   * @param string $route
+   * @param array $payload
+   * @param string $method
+   * @return type
+   */
   private function send_post_request($route, $payload = null, $method = 'POST') {
     $ch = curl_init();
 
@@ -376,6 +396,13 @@ class ChatGAssistant {
     return $this->execute_request($ch);
   }
 
+  /**
+   * 
+   * @param type $thread_id
+   * @param type $assistant_id
+   * @return type
+   * @throws \Exception
+   */
   private function create_run($thread_id, $assistant_id) {
     $response = $this->send_post_request(
             "/threads/{$thread_id}/runs",
@@ -416,5 +443,20 @@ class ChatGAssistant {
       return true;
     }
     return false;
+  }
+  
+  public function create_file($filename, $purpose){
+    $params = [
+        'file' => curl_file_create($filename),
+        'purpose' => $purpose
+    ];
+    $response = $this->send_post_request('/files',$params);
+
+    return $response;
+  }
+  
+  public function list_files(){
+    $response = $this->send_get_request("/files");
+    return $response;
   }
 }

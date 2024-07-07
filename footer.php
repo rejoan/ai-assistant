@@ -39,7 +39,7 @@
   </div>
 </footer>
 </div>
-<script src="./assets/bootstrap/js/bootstrap.bundle.min.js"></script>
-<script src="./assets/select2/js/select2.full.min.js"></script>
+<script src="<?php echo APP_URL;?>assets/bootstrap/js/bootstrap.bundle.min.js"></script>
+<script src="<?php echo APP_URL;?>assets/select2/js/select2.full.min.js"></script>
 </body>
 </html>
