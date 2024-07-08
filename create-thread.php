@@ -1,0 +1,191 @@
+<?php
+include('header.php');
+$button_text = 'Create';
+if (isset($_GET['action'])) {
+  if ($_GET['action'] == 'modify') {
+    $button_text = 'Update';
+    $tid = trim($_GET['id']);
+    $thread = $openai->get_thread($tid);
+  }
+}
+if (isset($_POST['submit'])) {
+  $role_str = trim($_POST['role']);
+  if (empty($role_str)) {
+    $_SESSION['validation']['role'] = 'Please enter role for thread';
+  } else {
+    $_SESSION['validation']['role'] = '';
+  }
+  $role = filter_var($role_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+  $content_str = trim($_POST['content']);
+  if (empty($content_str)) {
+    $_SESSION['validation']['content'] = 'Content required for message';
+  } else {
+    $_SESSION['validation']['content'] = '';
+  }
+  $content = filter_var($content_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+
+  $file_ids = $_POST['file_ids'];
+  $vector_store_ids = $_POST['vector_store_ids'];
+  var_dump($file_ids, $vector_store_ids);
+  return;
+
+  if (empty(array_filter($_SESSION['validation']))) {
+    if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
+      $th_id = $_POST['th_id'];
+      $data = $openai->modify_thread($th_id, $role, $content, $file_ids, $vector_store_ids);
+      if (!empty($data)) {
+        $key = array_search($th_id, array_column($tempArray['threads'], 'id'));
+        $replacements = [
+            $key => $data
+        ];
+        $replaced = array_replace($tempArray['threads'], $replacements);
+        $jsonData = json_encode($replaced);
+      }
+
+      $msg = 'modified';
+    } else {
+      $data = $openai->create_thread($role, $content, $file_ids, $vector_store_ids);
+      if (!empty($data)) {
+        array_push($tempArray['threads'], $data);
+        $jsonData = json_encode($tempArray);
+      }
+      //make array to json string
+      file_put_contents($filename, $jsonData);
+      $msg = 'created';
+    }
+    if (!empty($data['id'])) {
+      $_SESSION['response']['msg'] = 'Thread ' . $msg . ' successfully, ThreadID <strong>' . $data['id'] . '</strong>';
+      echo '<script> location.replace("./threads.php"); </script>';
+      die;
+    }
+  }
+}
+$files = $openai->list_files();
+$vectors = $openai->list_vectors();
+if (!file_exists($filename)) {
+  $_SESSION['response']['msg'] = 'Please create a <a href="./create-thread.php">thread</a> first';
+  header('Location: ./messages.php?action=display&tid=' . $thread);
+  die;
+}
+?>
+<div class="col-12 mx-auto">
+  <?php if (!empty($_SESSION['response']['msg'])): ?>
+    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
+  <?php endif; ?>
+  <div class="card">
+    <h5 class="card-header"><?php echo $button_text; ?> Thread</h5>
+    <div class="card-body">
+      <form action="" method="POST">
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Role</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none select2" name="role">
+              <option></option>
+              <option value="user">User</option>
+              <option value="assistant">Assistant</option>
+            </select>
+            <div class="form-text">Provide role for your thread message</div>
+          </div>
+        </div>
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Content</label>
+          <div class="col-sm-10">
+            <input type="text" class="form-control shadow-none" name="content">
+          </div>
+        </div>
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Tool Resources</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none tool-resources" name="tool" multiple="multiple">
+              <option></option>
+              <option value="code_interpreter">Code Interpreter</option>
+              <option value="file_search">File Search</option>
+            </select>
+            <div class="form-text">Provide role for your thread message</div>
+          </div>
+        </div>
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Files</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none file-ids" name="file_ids[]" multiple="multiple">
+              <option></option>
+              <?php if (isset($files['data'])): ?>
+                <?php foreach ($files['data'] as $file):$fileN = explode('/', $file['filename']); ?>
+                  <option value="<?php echo $file['id']; ?>"><?php echo end($fileN); ?></option>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </select>
+            <div class="form-text">Files required for <strong>Code Interpreter</strong></div>
+          </div>
+        </div>
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Vectors</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none vector-ids" name="vector_store_ids[]" multiple="multiple">
+              <option></option>
+              <?php if (isset($vectors['data'])): ?>
+                <?php foreach ($vectors['data'] as $vector): ?>
+                  <option value="<?php echo $vector['id']; ?>"><?php echo $vector['name']; ?></option>
+                <?php endforeach; ?>
+              <?php endif; ?>
+            </select>
+            <div class="form-text">Vectors required for <strong>File Search</strong></div>
+          </div>
+        </div>
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label"></label>
+          <div class="col-sm-10">
+            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>
+<?php
+session_destroy();
+?>
+<script>
+  $(document).ready(function () {
+    $('.select2').select2({
+      placeholder: 'Please choose role',
+      allowClear: true
+    });
+    $('.vector-ids').select2({
+      placeholder: 'Please choose vectors',
+      allowClear: true,
+      disabled: true
+    });
+    $('.tool-resources').select2({
+      placeholder: 'Please choose tool resource',
+      allowClear: true
+    });
+    $('.tool-resources').on('select2:select', function (e) {
+      var resource = e.params.data;
+      if (resource.id === 'code_interpreter') {
+        $('.file-ids').select2({
+          disabled: false
+        });
+      }
+
+      if (resource.id === 'file_search') {
+        $('.vector-ids').select2({
+          disabled: false
+        });
+      }
+    });
+    $('.file-ids').select2({
+      placeholder: 'Please choose file',
+      allowClear: true,
+      disabled: true
+    });
+
+  });
+</script>
+<?php
+include('footer.php');

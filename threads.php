@@ -1,23 +1,6 @@
 <?php
 include('header.php');
 if (isset($_GET['action'])) {
-  if ($_GET['action'] == 'modify') {
-    $_SESSION['response']['msg'] = 'In progress';
-    header('Location: ' . $_SERVER['PHP_SELF']);
-    die;
-  }
-  if ($_GET['action'] == 'create') {
-    $data = $openai->create_thread();
-    if (!empty($data)) {
-      array_push($tempArray['threads'], $data);
-      //make array to json string
-      $jsonData = json_encode($tempArray);
-      file_put_contents($filename, $jsonData);
-    }
-    $_SESSION['response']['msg'] = 'Thread created successfully, ThreadID <strong>' . $data['id'] . '</strong>';
-    header('Location: ' . $_SERVER['PHP_SELF']);
-    die;
-  }
   if ($_GET['action'] == 'delete') {
     $id = trim($_GET['id']);
     $data = $openai->remove_thread($id);
@@ -29,11 +12,11 @@ if (isset($_GET['action'])) {
       //make array to json string
       $jsonData = json_encode($tempArray);
       file_put_contents($filename, $jsonData);
-      $_SESSION['response']['msg'] = 'Thread deleted successfully, ThreadID <strong>' . $data['id'] . '</strong>';
-      header('Location: ' . $_SERVER['PHP_SELF']);
-      die;
     }
   }
+  $_SESSION['response']['msg'] = 'Thread created successfully, ThreadID <strong>' . $data['id'] . '</strong>';
+  echo '<script> location.replace("./threads.php"); </script>';
+  die;
 }
 $threads = file_get_contents($filename);
 $threadsArr = json_decode($threads, true);
@@ -58,7 +41,7 @@ $threadsArr = json_decode($threads, true);
             <tr>
               <th scope="row"><?php echo $thread['id']; ?></th>
               <td><?php echo date('d, M Y h:i A', $thread['created_at']); ?></td>
-              <td><a title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a>  <a title="Modify Thread" href="./threads.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a title="Delete Thread" class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a>  <a title="Modify Thread" href="./create-thread.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a title="Delete Thread" class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

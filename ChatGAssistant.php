@@ -114,12 +114,40 @@ class ChatGAssistant {
    * @return string
    * @throws \Exception
    */
-  public function create_thread($tool_resources = []) {
+  public function create_thread($role, $content, $file_ids,$vector_store_ids) {
+    $params = array();
+    if (!empty($role)) {
+      $params['messages'] = [
+          'role' => $role,
+          'content' => $content
+      ];
+    }
+    $tool_resources = new stdClass();
+    if (!empty($file_ids)) {
+      $tool_resources->code_interpreter = $file_ids;
+      $params['tool_resources'] = $tool_resources;
+    }
+    if (!empty($vector_store_ids)) {
+      $tool_resources->file_search = $vector_store_ids;
+      $params['tool_resources'] = $tool_resources;
+    }
+    var_dump($params);return;
+    $response = $this->send_post_request('/threads', $params);
+    return $response;
+  }
+
+  /**
+   * 
+   * @param type $id
+   * @param type $tool_resources
+   * @return type
+   */
+  public function modify_thread($id, $tool_resources = []) {
     $params = array();
     if (!empty($tool_resources)) {
       $params['tool_resources'] = $tool_resources;
     }
-    $response = $this->send_post_request('/threads', $params);
+    $response = $this->send_post_request('/threads/' . $id, $params);
     return $response;
   }
 
@@ -322,10 +350,14 @@ class ChatGAssistant {
     return false;
   }
 
+  /**
+   * execute curl request
+   * @param object $ch
+   * @return type
+   */
   private function execute_request($ch) {
     $response = curl_exec($ch);
-    $http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
-
+    //$http_code = curl_getinfo($ch, CURLINFO_HTTP_CODE);
 //    if ($errno = curl_errno($ch)) {
 //      $response['curl_err'] = ['detail' => curl_error($ch), 'err_number' => $errno];
 //    } else if ($http_code != 200) {
@@ -360,6 +392,7 @@ class ChatGAssistant {
    * @param string $route
    * @param array $payload
    * @param string $method
+   * @param bool $is_file
    * @return type
    */
   private function send_post_request($route, $payload = null, $method = 'POST', $is_file
@@ -504,11 +537,20 @@ class ChatGAssistant {
     return $response;
   }
 
+  /**
+   * get all vector stores
+   * @return array
+   */
   public function list_vectors() {
     $response = $this->send_get_request("/vector_stores");
     return $response;
   }
 
+  /**
+   * delete a vector store
+   * @param string $vid
+   * @return array
+   */
   public function remove_vector($vid) {
     $response = $this->send_post_request('/vector_stores/' . $vid, null, 'DELETE');
     return $response;

@@ -62,7 +62,7 @@ $openai = new ChatGAssistant(OPENAI_API_KEY);
                     <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Threads</a>
                     <ul class="dropdown-menu">
                       <li><a class="dropdown-item" href="<?php echo APP_URL; ?>threads.php">All</a></li>
-                      <li><a class="dropdown-item" href="<?php echo APP_URL; ?>threads.php?action=create">Create</a></li>
+                      <li><a class="dropdown-item" href="<?php echo APP_URL; ?>create-thread.php">Create</a></li>
                     </ul>
                   </li>
                   <?php
