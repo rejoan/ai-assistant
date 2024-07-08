@@ -15,14 +15,14 @@ if (isset($_POST['submit'])) {
   } else {
     $_SESSION['validation']['name'] = '';
   }
-  $name = filter_var($name_str, FILTER_SANITIZE_STRING);
+  $name = filter_var($name_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $instruction_str = trim($_POST['instructions']);
   if (empty($instruction_str)) {
     $_SESSION['validation']['instruction'] = 'Please enter instructions for assistant';
   } else {
     $_SESSION['validation']['instruction'] = '';
   }
-  $instruction = filter_var($instruction_str, FILTER_SANITIZE_STRING);
+  $instruction = filter_var($instruction_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $tool_arr = isset($_POST['tool']) ? $_POST['tool'] : [];
   if (empty($tool_arr)) {
     $_SESSION['validation']['tool'] = 'Tools required for Assistant';
@@ -42,7 +42,7 @@ if (isset($_POST['submit'])) {
   } else {
     $_SESSION['validation']['model'] = '';
   }
-  $model = filter_var($model_str, FILTER_SANITIZE_STRING);
+  $model = filter_var($model_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
       $asst_id = $_POST['asst_id'];
@@ -66,7 +66,7 @@ if (isset($_POST['submit'])) {
 
     if (!empty($response)) {
       $_SESSION['response']['msg'] = 'Assistant ' . $msg . ' successfully, AssistantID <strong>' . $response['id'] . '</strong>';
-      header('Location: ./assistants.php');
+      echo '<script> location.replace("./assistants.php"); </script>';
       die;
     }
   }

@@ -1,34 +1,46 @@
 <?php
 include('../header.php');
 $button_text = 'Create';
+$files = scandir('../docs');
 if (isset($_POST['submit'])) {
-  if (empty($_FILES['doc']['tmp_name'])) {
-    $_SESSION['validation']['doc'] = 'Please select a file';
-  } else {
-    $_SESSION['validation']['doc'] = '';
+  $doc_str = trim($_POST['doc']);
+  if (empty($doc_str)) {
+    $_SESSION['validation']['doc'] = 'File required for upload';
   }
-  $fileName = $_FILES['doc']['name'];
-  $fileType = $_FILES['doc']['type'];
-  $filePath = $_FILES['doc']['tmp_name'];
+  $doc = filter_var($doc_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+  $file_name = '../docs/' . $doc;
+
+  if (!isset($_POST['duplicate'])) {
+    
+    $fileList = $openai->list_files();
+    if (isset($fileList['data'])) {
+      if (array_search($file_name, array_column($fileList['data'], 'filename')) !== false) {
+        $_SESSION['validation']['doc'] = 'This file already uploaded once';
+      }
+    }
+  }
+
+  if (!file_exists($file_name)) {
+    $_SESSION['validation']['doc'] = 'File does not exist';
+  }
+  $file_type = mime_content_type($file_name);
   $purpose_str = trim($_POST['purpose']);
   if (empty($purpose_str)) {
     $_SESSION['validation']['purpose'] = 'Purpose required for file';
   } else {
     $_SESSION['validation']['purpose'] = '';
   }
-  $purpose = filter_var($purpose_str, FILTER_SANITIZE_STRING);
+  $purpose = filter_var($purpose_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
   if (empty(array_filter($_SESSION['validation']))) {
     $data = $openai->create_file(
-            $fileName,
+            $file_name,
             $purpose,
-            $fileType,
-            $filePath
+            $file_type
     );
-    var_dump($data);return;
     if (!empty($data['id'])) {
       $_SESSION['response']['msg'] = 'File created successfully, FileID <strong>' . $data['id'] . '</strong>';
-      header('Location: ../files.php');
+      echo '<script> location.replace("./files.php"); </script>';
       die;
     }
   }
@@ -45,18 +57,36 @@ if (isset($_POST['submit'])) {
         <div class="mb-3 row">
           <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
           <div class="col-sm-10">
-            <input type="file" class="form-control shadow-none" name="doc">
+            <select class="form-select shadow-none select2 select2-doc" name="doc">
+              <option></option>
+              <?php
+              foreach ($files as $file):if ($file === '.' || $file === '..') {
+                  continue;
+                }
+                ?>
+                <option value="<?php echo $file; ?>"><?php echo $file; ?></option>
+              <?php endforeach; ?>
+            </select>
 
             <?php if (!empty($_SESSION['validation']['doc'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['doc']; ?></div>
             <?php endif; ?>
           </div>
         </div>
+        <div class="mb-3 row">
+          <label for="AssistantName" class="col-sm-2 col-form-label">Duplicate</label>
+          <div class="col-sm-10">
+            <input name="duplicate" class="form-check-input shadow-none" type="checkbox" value="1" id="allowDuplicate">
+            <label class="form-check-label ms-2" for="allowDuplicate">
+              Allow same name duplicate file upload?
+            </label>
+          </div>
+        </div>
 
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label">Purpose</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none select2" name="purpose">
+            <select class="form-select shadow-none select2 select2-purpose" name="purpose">
               <option></option>
               <option value="assistants">Assistants</option>
               <option value="vision">Vision</option>
@@ -87,6 +117,10 @@ session_destroy();
       placeholder: 'Please choose a thread',
       allowClear: true
     });
+<?php if (isset($_POST['submit'])): ?>
+      $('.select2-doc').val('<?php echo $_POST['doc']; ?>').trigger('change');
+      $('.select2-purpose').val('<?php echo $_POST['purpose']; ?>').trigger('change');
+<?php endif; ?>
   });
 </script>
 <?php

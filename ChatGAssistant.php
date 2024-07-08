@@ -362,13 +362,18 @@ class ChatGAssistant {
    * @param string $method
    * @return type
    */
-  private function send_post_request($route, $payload = null, $method = 'POST', $is_file = false) {
+  private function send_post_request($route, $payload = null, $method = 'POST', $is_file
+          = false) {
+    $data = json_encode($payload);
+    if ($is_file) {
+      $data = $payload;
+    }
     $ch = curl_init();
     if (!empty($payload)) {
       curl_setopt(
               $ch,
               CURLOPT_POSTFIELDS,
-              json_encode($payload)
+              $data
       );
     }
 
@@ -386,13 +391,13 @@ class ChatGAssistant {
       curl_setopt($ch, CURLOPT_SSL_VERIFYHOST, false);
     }
     $contentType = 'application/json';
-    if($is_file){
+    if ($is_file) {
       $contentType = 'multipart/form-data';
     }
     curl_setopt($ch, CURLOPT_HTTPHEADER, array(
         "Authorization: Bearer {$this->api_key}",
-        'Content-Type: '.$contentType,
-        'Accept: '.$contentType,
+        'Content-Type: ' . $contentType,
+        'Accept: application/json',
         $this->version_header
     ));
     return $this->execute_request($ch);
@@ -446,23 +451,23 @@ class ChatGAssistant {
     }
     return false;
   }
-  
-  public function create_file($fileName, $purpose, $fileType, $filePath){
+
+  public function create_file($fileName, $purpose, $fileType) {
     $params = [
-        'file' => new \CURLFile($filePath, $fileType),
+        'file' => curl_file_create($fileName),
         'purpose' => $purpose
     ];
-    $response = $this->send_post_request('/files',$params, 'POST', true);
+    $response = $this->send_post_request('/files', $params, 'POST', true);
 
     return $response;
   }
-  
-  public function list_files(){
+
+  public function list_files() {
     $response = $this->send_get_request("/files");
     return $response;
   }
-  
-  public function remove_file($file_id){
+
+  public function remove_file($file_id) {
     $response = $this->send_post_request('/files/' . $file_id, null, 'DELETE');
     return $response;
   }

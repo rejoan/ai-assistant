@@ -5,9 +5,9 @@ if (isset($_GET['action'])) {
     $id = trim($_GET['id']);
     $data = $openai->remove_file($id);
     $_SESSION['response']['msg'] = 'File deleted successfully, FileID <strong>' . $data['id'] . '</strong>';
-    header('Location: ../files.php');
+    echo '<script> location.replace("./files.php"); </script>';
     die;
-  }  
+  }
 }
 $files = $openai->list_files();
 ?>
@@ -29,17 +29,19 @@ $files = $openai->list_files();
       </thead>
       <tbody>
         <?php if (isset($files['data'])): ?>
-          <?php foreach ($files['data'] as $file):
+          <?php
+          foreach ($files['data'] as $file):
+            $name = explode('/', $file['filename']);
             ?>
             <tr>
               <th scope="row"><?php echo $file['id']; ?></th>
-              <td><?php echo $file['purpose'];?></td>
-              <td><?php echo $file['filename']; ?></td>
+              <td><?php echo $file['purpose']; ?></td>
+              <td><?php echo end($name); ?></td>
               <td><?php echo date('d, M Y h:i A', $file['created_at']); ?></td>
               <td><a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="../fops/files.php?action=delete&id=<?php echo $file['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
-        <?php endif; ?>
+<?php endif; ?>
       </tbody>
     </table>
   </div>

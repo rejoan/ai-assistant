@@ -8,14 +8,14 @@ if (isset($_POST['submit'])) {
   } else {
     $_SESSION['validation']['content'] = '';
   }
-  $content = filter_var($content_str, FILTER_SANITIZE_STRING);
+  $content = filter_var($content_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $thread_str = trim($_POST['thread']);
   if (empty($thread_str)) {
     $_SESSION['validation']['thread'] = 'Thread required for message';
   } else {
     $_SESSION['validation']['thread'] = '';
   }
-  $thread = filter_var($thread_str, FILTER_SANITIZE_STRING);
+  $thread = filter_var($thread_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
   if (empty(array_filter($_SESSION['validation']))) {
     $data = $openai->add_message(
