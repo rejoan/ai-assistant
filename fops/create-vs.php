@@ -1,47 +1,29 @@
 <?php
 include('../header.php');
 $button_text = 'Create';
-$files = scandir('../docs');
+$files = $openai->list_files();
 if (isset($_POST['submit'])) {
-  $doc_str = trim($_POST['doc']);
-  if (empty($doc_str)) {
-    $_SESSION['validation']['doc'] = 'File required for upload';
-  }
-  $doc = filter_var($doc_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-  $file_name = '../docs/' . $doc;
-
-  if (!isset($_POST['duplicate'])) {
-    $fileList = $openai->list_files();
-    if (isset($fileList['data'])) {
-      if (array_search($file_name, array_column($fileList['data'], 'filename')) !== false) {
-        $_SESSION['validation']['doc'] = 'This file already uploaded once';
-      }
-    }
+  $file_ids = $_POST['uploaded_file'];
+  if (empty($file_ids)) {
+    $_SESSION['validation']['uploaded_file'] = 'Please choose a file first';
   }
 
-  if (!file_exists($file_name)) {
-    $_SESSION['validation']['doc'] = 'File does not exist';
-  }
-  $file_type = mime_content_type($file_name);
-  $purpose_str = trim($_POST['purpose']);
-  if (empty($purpose_str)) {
-    $_SESSION['validation']['purpose'] = 'Purpose required for file';
+  $name_str = trim($_POST['vs_name']);
+  if (empty($name_str)) {
+    $_SESSION['validation']['vs_name'] = 'Please provide a vector store name';
   } else {
-    $_SESSION['validation']['purpose'] = '';
+    $_SESSION['validation']['vs_name'] = '';
   }
-  $purpose = filter_var($purpose_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+  $vs_name = filter_var($name_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
   if (empty(array_filter($_SESSION['validation']))) {
-    $data = $openai->create_file(
-            $file_name,
-            $purpose,
-            $file_type
+    $data = $openai->create_vs(
+            $file_ids,
+            $vs_name
     );
     if (!empty($data['id'])) {
-      $_SESSION['response']['msg'] = 'File created successfully, FileID <strong>' . $data['id'] . '</strong>';
-      ob_start();
-      header('Location: ../files.php');
-      ob_end_flush();
+      $_SESSION['response']['msg'] = 'Vector Store created successfully, VsID <strong>' . $data['id'] . '</strong>';
+      echo '<script> location.replace("./vector-stores.php"); </script>';
       die;
     }
   }
@@ -50,52 +32,40 @@ if (isset($_POST['submit'])) {
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
-<?php endif; ?>
+  <?php endif; ?>
   <div class="card">
-    <h5 class="card-header"><?php echo $button_text; ?> File</h5>
+    <h5 class="card-header"><?php echo $button_text; ?> Vector Store</h5>
     <div class="card-body">
       <form action="" method="POST" enctype="multipart/form-data">
         <div class="mb-3 row">
           <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-doc" name="doc">
+            <select class="form-select shadow-none select2 select2-uploaded_file" name="uploaded_file[]" multiple="multiple">
               <option></option>
-              <?php
-              foreach ($files as $file):if ($file === '.' || $file === '..') {
-                  continue;
-                }
-                ?>
-                <option value="<?php echo $file; ?>"><?php echo $file; ?></option>
-<?php endforeach; ?>
+              <?php if (isset($files['data'])):
+                foreach ($files['data'] as $file):
+                $upFileName = explode('/',$file['filename']);
+                  ?>
+                  <option value="<?php echo $file['id']; ?>"><?php echo end($upFileName); ?></option>
+                <?php endforeach; ?>
+<?php endif; ?>
+
             </select>
 
-            <?php if (!empty($_SESSION['validation']['doc'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['doc']; ?></div>
+            <?php if (!empty($_SESSION['validation']['uploaded_file'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['uploaded_file']; ?></div>
 <?php endif; ?>
           </div>
         </div>
-        <div class="mb-3 row">
-          <label for="AssistantName" class="col-sm-2 col-form-label">Duplicate</label>
-          <div class="col-sm-10">
-            <input name="duplicate" class="form-check-input shadow-none" type="checkbox" value="1" id="allowDuplicate">
-            <label class="form-check-label ms-2" for="allowDuplicate">
-              Allow same name duplicate file upload?
-            </label>
-          </div>
-        </div>
 
         <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Purpose</label>
+          <label class="col-sm-2 col-form-label">Vector Name</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-purpose" name="purpose">
-              <option></option>
-              <option value="assistants">Assistants</option>
-              <option value="vision">Vision</option>
-              <option value="batch">Batch</option>
-              <option value="fine-tune">Fine Tune</option>
-            </select>
-            <?php if (!empty($_SESSION['validation']['purpose'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>
+            <input type="text" class="form-control shadow-none" name="vs_name" value="<?php
+                   echo isset($vstore) ? $vstore['name'] : '';
+                   ?>">
+            <?php if (!empty($_SESSION['validation']['vs_name'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['vs_name']; ?></div>
 <?php endif; ?>
           </div>
         </div>
@@ -115,12 +85,11 @@ session_destroy();
 <script>
   $(document).ready(function () {
     $('.select2').select2({
-      placeholder: 'Please choose a thread',
+      placeholder: 'Please choose a file',
       allowClear: true
     });
 <?php if (isset($_POST['submit'])): ?>
-      $('.select2-doc').val('<?php echo $_POST['doc']; ?>').trigger('change');
-      $('.select2-purpose').val('<?php echo $_POST['purpose']; ?>').trigger('change');
+      $('.select2-uploaded_file').val('<?php echo $_POST['doc']; ?>').trigger('change');
 <?php endif; ?>
   });
 </script>

@@ -452,7 +452,14 @@ class ChatGAssistant {
     return false;
   }
 
-  public function create_file($fileName, $purpose, $fileType) {
+  /**
+   * create/upload a new file
+   * @param type $fileName
+   * @param type $purpose
+   * @param type $fileType
+   * @return type
+   */
+  public function create_file($fileName, $purpose) {
     $params = [
         'file' => curl_file_create($fileName),
         'purpose' => $purpose
@@ -462,13 +469,48 @@ class ChatGAssistant {
     return $response;
   }
 
+  /**
+   * get uploaded file list
+   * @return type
+   */
   public function list_files() {
     $response = $this->send_get_request("/files");
     return $response;
   }
 
+  /**
+   * delete a file
+   * @param string $file_id
+   * @return array
+   */
   public function remove_file($file_id) {
     $response = $this->send_post_request('/files/' . $file_id, null, 'DELETE');
+    return $response;
+  }
+
+  /**
+   * create a vector store
+   * @param array $file_ids
+   * @param string $name
+   * @return array
+   */
+  public function create_vs($file_ids, $name) {
+    $params = [
+        'file_ids' => $file_ids,
+        'name' => $name
+    ];
+    $response = $this->send_post_request('/vector_stores', $params);
+
+    return $response;
+  }
+
+  public function list_vectors() {
+    $response = $this->send_get_request("/vector_stores");
+    return $response;
+  }
+
+  public function remove_vector($vid) {
+    $response = $this->send_post_request('/vector_stores/' . $vid, null, 'DELETE');
     return $response;
   }
 }

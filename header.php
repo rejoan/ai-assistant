@@ -95,6 +95,14 @@ $openai = new ChatGAssistant(OPENAI_API_KEY);
                       <li><a class="dropdown-item" href="<?php echo APP_URL; ?>fops/create-file.php">Create</a></li>
                     </ul>
                   </li>
+                  
+                  <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Vector Stores</a>
+                    <ul class="dropdown-menu">
+                      <li><a class="dropdown-item" href="<?php echo APP_URL; ?>fops/vector-stores.php">All</a></li>
+                      <li><a class="dropdown-item" href="<?php echo APP_URL; ?>fops/create-vs.php">Create</a></li>
+                    </ul>
+                  </li>
                 </ul>
 
               </div>
