@@ -6,7 +6,7 @@ if (isset($_GET['action'])) {
     $mid = trim($_GET['id']);
     $data = $openai->remove_message($tid, $mid);
     $_SESSION['response']['msg'] = 'Message deleted successfully, MessageID <strong>' . $data['id'] . '</strong>';
-    header('Location: ./messages.php?action=display&tid=' . $tid);
+    echo '<script> location.replace("./messages.php?action=display&tid=' . $tid.'"); </script>';
     die;
   }
   $messages = $openai->list_messages($tid);
@@ -43,7 +43,7 @@ if (isset($_GET['action'])) {
               <td><?php foreach($message['content'] as $c){echo $c['type'].': '.$c['text']['value'].'<br/>';} ?></td>
               <td><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
               <td><?php echo $message['thread_id']; ?></td>
-              <td><a href="./messages.php?action=modify&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a href="./create-message.php?action=modify&tid=<?php echo $message['thread_id'];?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

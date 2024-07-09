@@ -1,6 +1,14 @@
 <?php
 include('header.php');
 $button_text = 'Create';
+if (isset($_GET['action'])) {
+  if ($_GET['action'] == 'modify') {
+    $button_text = 'Update';
+    $mid = trim($_GET['id']);
+    $tid = trim($_GET['tid']);
+    $message = $openai->get_message($tid, $mid);
+  }
+}
 if (isset($_POST['submit'])) {
   $content_str = trim($_POST['content']);
   if (empty($content_str)) {
@@ -18,20 +26,32 @@ if (isset($_POST['submit'])) {
   $thread = filter_var($thread_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
   if (empty(array_filter($_SESSION['validation']))) {
-    $data = $openai->add_message(
-            $thread,
-            $content
-    );
-    if (!empty($data['id'])) {
-      $_SESSION['response']['msg'] = 'Message created successfully, MessageID <strong>' . $data['id'] . '</strong>';
-      header('Location: ./messages.php?action=display&tid=' . $thread);
+    if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
+      $thr_id = $_POST['thr_id'];
+      $msg_id = $_POST['msg_id'];
+      $response = $openai->modify_message(
+              $thr_id,
+              $msg_id,
+              $content
+      );
+      $msg = 'modified';
+    } else {
+      $data = $openai->add_message(
+              $thread,
+              $content
+      );
+      $msg = 'created';
+    }
+    if (isset($data['id'])) {
+      $_SESSION['response']['msg'] = 'Message ' . $msg . ' successfully, MessageID <strong>' . $data['id'] . '</strong>';
+      echo '<script> location.replace("'.'./messages.php?action=display&tid=' . $data['thread_id'].'"); </script>';
       die;
     }
   }
 }
 if (!file_exists($filename)) {
   $_SESSION['response']['msg'] = 'Please create a <a href="./threads.php">thread</a> first';
-  header('Location: ./messages.php');
+  echo '<script> location.replace("./messages.php"); </script>';
   die;
 }
 ?>
@@ -46,7 +66,9 @@ if (!file_exists($filename)) {
         <div class="mb-3 row">
           <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
           <div class="col-sm-10">
-            <input type="text" class="form-control shadow-none" name="content">
+            <textarea class="form-control shadow-none" name="content"><?php
+              echo isset($message) ? $message['content'][0]['text']['value'] : '';
+              ?></textarea>
 
             <?php if (!empty($_SESSION['validation']['content'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
@@ -65,9 +87,14 @@ if (!file_exists($filename)) {
               <option></option>
               <?php if (isset($tempArray['threads'])): ?>
                 <?php foreach ($tempArray['threads'] as $thread): ?>
-                  <option value="<?php echo $thread['id']; ?>"><?php echo $thread['id']; ?></option>
-                <?php endforeach; ?>
-              <?php endif; ?>
+                  <option value="<?php echo $thread['id']; ?>" <?php
+                  if (isset($message)) {
+                    echo $message['thread_id'] == $thread['id'] ? 'selected="selected"'
+                              : '';
+                  }
+                  ?>><?php echo $thread['id']; ?></option>
+                        <?php endforeach; ?>
+                      <?php endif; ?>
             </select>
             <?php if (!empty($_SESSION['validation']['thread'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
@@ -77,6 +104,12 @@ if (!file_exists($filename)) {
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label"></label>
           <div class="col-sm-10">
+            <input name="msg_id" type="hidden" value="<?php
+            echo isset($message) ? $message['id'] : '';
+            ?>">
+            <input name="thr_id" type="hidden" value="<?php
+            echo isset($message) ? $message['thread_id'] : '';
+            ?>">
             <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
           </div>
         </div>

@@ -23,16 +23,25 @@ if (isset($_POST['submit'])) {
     $_SESSION['validation']['content'] = '';
   }
   $content = filter_var($content_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-
-  $file_ids = $_POST['file_ids'];
-  $vector_store_ids = $_POST['vector_store_ids'];
-  var_dump($file_ids, $vector_store_ids);
-  return;
+  $file_ids = [];
+  if (isset($_POST['file_ids'])) {
+    $file_ids = $_POST['file_ids'];
+  }
+  $vector_store_ids = [];
+  if (isset($_POST['vector_store_ids'])) {
+    $vector_store_ids = $_POST['vector_store_ids'];
+  }
 
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
       $th_id = $_POST['th_id'];
       $data = $openai->modify_thread($th_id, $role, $content, $file_ids, $vector_store_ids);
+      if (isset($data['error'])) {
+        var_dump($data['error']);return;
+        $_SESSION['response']['msg'] = $data['error']['message'];
+        echo '<script> location.replace("./threads.php"); </script>';
+        die;
+      }
       if (!empty($data)) {
         $key = array_search($th_id, array_column($tempArray['threads'], 'id'));
         $replacements = [
@@ -45,6 +54,12 @@ if (isset($_POST['submit'])) {
       $msg = 'modified';
     } else {
       $data = $openai->create_thread($role, $content, $file_ids, $vector_store_ids);
+      if (isset($data['error'])) {
+        var_dump($data['error']);return;
+        $_SESSION['response']['msg'] = $data['error']['message'];
+        echo '<script> location.replace("./threads.php"); </script>';
+        die;
+      }
       if (!empty($data)) {
         array_push($tempArray['threads'], $data);
         $jsonData = json_encode($tempArray);
@@ -125,7 +140,7 @@ if (!file_exists($filename)) {
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label">Vectors</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none vector-ids" name="vector_store_ids[]" multiple="multiple">
+            <select class="form-select shadow-none vector-ids" name="vector_store_ids">
               <option></option>
               <?php if (isset($vectors['data'])): ?>
                 <?php foreach ($vectors['data'] as $vector): ?>
@@ -169,16 +184,39 @@ session_destroy();
       var resource = e.params.data;
       if (resource.id === 'code_interpreter') {
         $('.file-ids').select2({
-          disabled: false
+          disabled: false,
+          placeholder: 'Please choose file'
         });
       }
 
       if (resource.id === 'file_search') {
         $('.vector-ids').select2({
-          disabled: false
+          disabled: false,
+          placeholder: 'Please choose vectors'
         });
       }
     });
+
+    $('.tool-resources').on('select2:unselect', function (e) {
+      var resource = e.params.data;
+      if (resource.id === 'code_interpreter') {
+        $('.file-ids').val(null).trigger('change');
+        $('.file-ids').select2({
+          disabled: true,
+          placeholder: 'Please choose file'
+        });
+      }
+
+      if (resource.id === 'file_search') {
+        $('.vector-ids').val(null).trigger('change');
+        $('.vector-ids').select2({
+          disabled: true,
+          placeholder: 'Please choose vectors'
+        });
+      }
+    });
+
+
     $('.file-ids').select2({
       placeholder: 'Please choose file',
       allowClear: true,

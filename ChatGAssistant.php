@@ -114,24 +114,25 @@ class ChatGAssistant {
    * @return string
    * @throws \Exception
    */
-  public function create_thread($role, $content, $file_ids,$vector_store_ids) {
+  public function create_thread($role, $content, $file_ids, $vector_store_ids) {
     $params = array();
+    $messages = [];
     if (!empty($role)) {
-      $params['messages'] = [
+      $messages[] = [
           'role' => $role,
           'content' => $content
       ];
+      $params['messages'] = $messages;
     }
-    $tool_resources = new stdClass();
+    $tool_resources = [];
     if (!empty($file_ids)) {
       $tool_resources->code_interpreter = $file_ids;
       $params['tool_resources'] = $tool_resources;
     }
     if (!empty($vector_store_ids)) {
-      $tool_resources->file_search = $vector_store_ids;
+      $tool_resources['file_search']['vector_store_ids'] = [$vector_store_ids];
       $params['tool_resources'] = $tool_resources;
     }
-    var_dump($params);return;
     $response = $this->send_post_request('/threads', $params);
     return $response;
   }
@@ -217,15 +218,32 @@ class ChatGAssistant {
    * 
    * @param type $thread_id
    * @param type $message_id
+   * @param type $content
+   * @param type $role
+   * @return type
+   */
+  public function modify_message($thread_id, $message_id, $content, $role = 'user') {
+
+    $response = $this->send_post_request(
+            '/threads/' . $thread_id . '/messages/' . $message_id,
+            array(
+                'role' => $role,
+                'content' => $content
+            )
+    );
+
+    return $response;
+  }
+
+  /**
+   * 
+   * @param type $thread_id
+   * @param type $message_id
    * @return type
    * @throws \Exception
    */
   public function get_message($thread_id, $message_id) {
     $response = $this->send_get_request("/threads/{$thread_id}/messages/{$message_id}");
-
-    if (empty($response['id'])) {
-      throw new \Exception('Unable to retrive a message');
-    }
     return $response;
   }
 
@@ -398,6 +416,9 @@ class ChatGAssistant {
   private function send_post_request($route, $payload = null, $method = 'POST', $is_file
           = false) {
     $data = json_encode($payload);
+    if ($route == '/threads' && array_search('tool_resources', $payload) !== false) {
+      $data = json_encode($payload, JSON_FORCE_OBJECT);
+    }
     if ($is_file) {
       $data = $payload;
     }
