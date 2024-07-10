@@ -18,8 +18,6 @@ if (isset($_GET['action'])) {
   echo '<script> location.replace("./threads.php"); </script>';
   die;
 }
-$threads = file_get_contents($filename);
-$threadsArr = json_decode($threads, true);
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
@@ -36,12 +34,12 @@ $threadsArr = json_decode($threads, true);
         </tr>
       </thead>
       <tbody>
-        <?php if (isset($threadsArr['threads'])): ?>
-          <?php foreach ($threadsArr['threads'] as $thread): ?>
+        <?php if (isset($tempArray['threads'])): ?>
+          <?php foreach ($tempArray['threads'] as $thread): ?>
             <tr>
               <th scope="row"><?php echo $thread['id']; ?></th>
               <td><?php echo date('d, M Y h:i A', $thread['created_at']); ?></td>
-              <td><a title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a>  <a title="Modify Thread" href="./create-thread.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a title="Delete Thread" class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a class="btn btn-sm btn-dark" title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a> <a title="Create Message" class="btn btn-sm btn-dark" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $thread['id']; ?>"><i class="bi bi-envelope-plus-fill"></i></a> <a title="Modify Thread" class="btn btn-sm btn-dark" href="./create-thread.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a title="Runs list" class="btn btn-sm btn-dark" href="./runs/list.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-bricks"></i></a> <a class="btn btn-sm btn-danger" title="Delete Thread" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

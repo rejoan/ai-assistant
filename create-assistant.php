@@ -116,7 +116,7 @@ if (isset($_POST['submit'])) {
               <option></option>
               <option value="code_interpreter">Code Interpreter</option>
               <option value="file_search">File Search</option>
-              <option value="function">Function</option>
+              <option value="function" disabled="disabled">Function (to be added)</option>
             </select>
             <?php if (!empty($_SESSION['validation']['tool'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool']; ?></div>

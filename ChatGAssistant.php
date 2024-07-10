@@ -126,7 +126,7 @@ class ChatGAssistant {
     }
     $tool_resources = [];
     if (!empty($file_ids)) {
-      $tool_resources->code_interpreter = $file_ids;
+      $tool_resources['code_interpreter']['file_ids'] = $file_ids;
       $params['tool_resources'] = $tool_resources;
     }
     if (!empty($vector_store_ids)) {
@@ -268,6 +268,11 @@ class ChatGAssistant {
     return $response;
   }
 
+  /**
+   * run a thread
+   * @param string $thread_id
+   * @return bool
+   */
   public function run_thread($thread_id) {
     // Check if any latest run requires_action
     // Before creating and running a new thread
@@ -464,34 +469,38 @@ class ChatGAssistant {
    * @return type
    * @throws \Exception
    */
-  private function create_run($thread_id, $assistant_id) {
+  public function create_run($thread_id, $assistant_id) {
     $response = $this->send_post_request(
             "/threads/{$thread_id}/runs",
             array('assistant_id' => $assistant_id)
     );
-
-    if (empty($response['id'])) {
-      throw new \Exception('Unable to create a run');
-    }
-    return $response['id'];
-  }
-
-  private function get_run($thread_id, $run_id) {
-    $response = $this->send_get_request("/threads/{$thread_id}/runs/{$run_id}");
-
-    if (empty($response['id'])) {
-      throw new \Exception('Unable to create a run');
-    }
     return $response;
   }
 
-  private function list_runs($thread_id) {
-    $response = $this->send_get_request("/threads/{$thread_id}/runs");
+  public function get_run($thread_id, $run_id) {
+    $response = $this->send_get_request("/threads/{$thread_id}/runs/{$run_id}");
+    return $response;
+  }
 
-    if (empty($response['data'])) {
-      return array();
-    }
-    return $response['data'];
+  /**
+   * cancel a run
+   * @param string $thread_id
+   * @param string $run_id
+   * @return array
+   */
+  public function cancel_run($thread_id, $run_id) {
+    $response = $this->send_get_request('/threads/' . $thread_id . '/runs/' . $run_id . '/cancel');
+    return $response;
+  }
+
+  /**
+   * 
+   * @param type $thread_id
+   * @return type
+   */
+  public function list_runs($thread_id) {
+    $response = $this->send_get_request("/threads/{$thread_id}/runs");
+    return $response;
   }
 
   private function write_log($message) {

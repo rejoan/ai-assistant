@@ -60,7 +60,7 @@ if (isset($_POST['submit'])) {
             <select class="form-select shadow-none select2 select2-doc" name="doc">
               <option></option>
               <?php
-              foreach ($files as $file):if ($file === '.' || $file === '..') {
+              foreach ($files as $k => $file):if ($file === '.' || $file === '..') {
                   continue;
                 }
                 ?>
@@ -89,9 +89,9 @@ if (isset($_POST['submit'])) {
             <select class="form-select shadow-none select2 select2-purpose" name="purpose">
               <option></option>
               <option value="assistants">Assistants</option>
-              <option value="vision">Vision</option>
-              <option value="batch">Batch</option>
-              <option value="fine-tune">Fine Tune</option>
+              <option value="vision" disabled="disabled">Vision(to be added)</option>
+              <option value="batch" disabled="disabled">Batch(to be added)</option>
+              <option value="fine-tune" disabled="disabled">Fine Tune(to be added)</option>
             </select>
             <?php if (!empty($_SESSION['validation']['purpose'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>

@@ -25,18 +25,19 @@ $assistants = $openai->list_assistants();
           <th scope="col">AssistantID</th>
           <th scope="col">Name</th>
           <th scope="col">Created</th>
-          <th scope="col">Model</th>
+          <th scope="col">Tools</th>
           <th scope="col">Instructions</th>
           <th scope="col">Actions</th>
         </tr>
       </thead>
       <tbody>
-        <?php foreach ($assistants as $assistant): ?>
+        <?php foreach ($assistants as $assistant):
+          ?>
           <tr>
             <th scope="row"><?php echo $assistant['id']; ?></th>
             <td><?php echo $assistant['name']; ?></td>
             <td><?php echo date('d, M Y h:i A', $assistant['created_at']); ?></td>
-            <td><?php echo $assistant['model']; ?></td>
+            <td><?php echo implode(',',array_column($assistant['tools'],'type')); ?></td>
             <td><?php echo $assistant['instructions']; ?></td>
             <td><a href="./create-assistant.php?action=modify&id=<?php echo $assistant['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./assistants.php?action=delete&id=<?php echo $assistant['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
