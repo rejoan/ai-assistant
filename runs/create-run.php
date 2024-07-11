@@ -44,6 +44,7 @@ if (isset($_POST['submit'])) {
     }
   }
 }
+$assistants = $openai->list_assistants();
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
@@ -72,16 +73,15 @@ if (isset($_POST['submit'])) {
         </div>
         
         <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Assistant</label>
+          <label class="col-sm-2 col-form-label">Assistants</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-purpose" name="purpose">
+            <select class="form-select shadow-none select2 select2-purpose" name="assistant_id">
               <option></option>
-              <option value="assistants">Assistants</option>
-              <option value="vision" disabled="disabled">Vision(to be added)</option>
-              <option value="batch" disabled="disabled">Batch(to be added)</option>
-              <option value="fine-tune" disabled="disabled">Fine Tune(to be added)</option>
+              <?php foreach ($assistants as $assistant):?>
+              <option value="<?php echo $assistant['id'];?>"><?php echo $assistant['name'];?></option>
+              <?php endforeach; ?>
             </select>
-            <?php if (!empty($_SESSION['validation']['purpose'])): ?>
+            <?php if (!empty($_SESSION['validation']['assistant'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>
             <?php endif; ?>
           </div>
