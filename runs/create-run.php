@@ -1,4 +1,5 @@
 <?php
+session_start();
 include('../header.php');
 $button_text = 'Create';
 $_SESSION['validation'] = $theRun = [];
@@ -124,10 +125,6 @@ $assistants = $openai->list_assistants();
     </div>
   </div>
 </div>
-<?php
-$apiKEY = OPENAI_API_KEY;
-session_destroy();
-?>
 <script>
   $(document).ready(function () {
     $('.select2-thread').select2({
@@ -195,4 +192,5 @@ session_destroy();
   });
 </script>
 <?php
+session_destroy();
 include('../footer.php');

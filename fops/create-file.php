@@ -1,4 +1,5 @@
 <?php
+session_start();
 include('../header.php');
 $button_text = 'Create';
 $files = scandir('../docs');
@@ -107,9 +108,6 @@ if (isset($_POST['submit'])) {
     </div>
   </div>
 </div>
-<?php
-session_destroy();
-?>
 <script>
   $(document).ready(function () {
     $('.select2').select2({
@@ -123,4 +121,5 @@ session_destroy();
   });
 </script>
 <?php
+session_destroy();
 include('../footer.php');

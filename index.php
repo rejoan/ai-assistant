@@ -1,4 +1,6 @@
-<?php include('header.php'); ?>
+<?php
+session_start();
+include('header.php'); ?>
 <div class="col-12">
   <div class="accordion accordion-flush" id="accordionFlushExample">
     <div class="accordion-item border">
@@ -37,5 +39,5 @@
   </div>
 </div>
 <?php
+session_destroy();
 include('footer.php');
-

@@ -1,4 +1,5 @@
 <?php
+session_start();
 include('../header.php');
 $tid = trim($_GET['tid']);
 if (isset($_GET['action'])) {

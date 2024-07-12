@@ -1,4 +1,5 @@
 <?php
+session_start();
 include('header.php');
 $button_text = 'Create';
 $thread = $_SESSION['validation'] = [];
@@ -181,7 +182,7 @@ $vectors = $openai->list_vectors();
   </div>
 </div>
 <?php
-session_destroy();
+
 ?>
 <script>
   $(document).ready(function () {
@@ -244,4 +245,5 @@ session_destroy();
   });
 </script>
 <?php
+session_destroy();
 include('footer.php');

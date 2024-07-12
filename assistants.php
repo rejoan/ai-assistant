@@ -46,5 +46,4 @@ $assistants = $openai->list_assistants();
   </div>
 </div>
 <?php
-session_destroy();
 include('footer.php');

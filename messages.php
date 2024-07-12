@@ -1,4 +1,5 @@
 <?php
+session_start();
 include('header.php');
 if (isset($_GET['action'])) {
   $tid = trim($_GET['tid']);
@@ -13,12 +14,10 @@ if (isset($_GET['action'])) {
   if (!empty($messages['error'])) {
     $_SESSION['response']['msg'] = $messages['error']['message'];
   }
-} else {
-  $_SESSION['response']['msg'] = 'Wrong link. Thread not available';
 }
 ?>
 <div class="col-sm-12 mx-auto">
-  <?php if (!empty($_SESSION['response']['msg'])): ?>
+  <?php if (isset($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
   <p><a class="btn btn-dark" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $_GET['tid']; ?>"><i class="bi bi-file-plus"></i> New Message</a></p>

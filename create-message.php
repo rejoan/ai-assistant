@@ -1,4 +1,5 @@
 <?php
+session_start();
 include('header.php');
 $button_text = 'Create';
 $message = $_SESSION['validation'] = [];
@@ -100,9 +101,6 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
     </div>
   </div>
 </div>
-<?php
-session_destroy();
-?>
 <script>
   $(document).ready(function () {
     $('.select2').select2({
@@ -115,4 +113,5 @@ session_destroy();
   });
 </script>
 <?php
+session_destroy();
 include('footer.php');
