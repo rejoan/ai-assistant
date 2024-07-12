@@ -477,8 +477,25 @@ class ChatGAssistant {
     return $response;
   }
 
+  /**
+   * 
+   * @param type $thread_id
+   * @param type $run_id
+   * @return array
+   */
   public function get_run($thread_id, $run_id) {
     $response = $this->send_get_request("/threads/{$thread_id}/runs/{$run_id}");
+    return $response;
+  }
+
+  /**
+   * modify a run
+   * @param type $thread_id
+   * @param type $run_id
+   * @return type
+   */
+  public function modify_run($thread_id, $run_id) {
+    $response = $this->send_post_request("/threads/{$thread_id}/runs/{$run_id}");
     return $response;
   }
 
@@ -489,7 +506,7 @@ class ChatGAssistant {
    * @return array
    */
   public function cancel_run($thread_id, $run_id) {
-    $response = $this->send_get_request('/threads/' . $thread_id . '/runs/' . $run_id . '/cancel');
+    $response = $this->send_post_request('/threads/' . $thread_id . '/runs/' . $run_id . '/cancel');
     return $response;
   }
 

@@ -1,6 +1,7 @@
 <?php
 include('header.php');
 $button_text = 'Create';
+$_SESSION['validation'] = [];
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
     $button_text = 'Update';
@@ -12,22 +13,16 @@ if (isset($_POST['submit'])) {
   $name_str = trim($_POST['assistant_name']);
   if (empty($name_str)) {
     $_SESSION['validation']['name'] = 'Please enter a name for assistant';
-  } else {
-    $_SESSION['validation']['name'] = '';
   }
   $name = filter_var($name_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $instruction_str = trim($_POST['instructions']);
   if (empty($instruction_str)) {
     $_SESSION['validation']['instruction'] = 'Please enter instructions for assistant';
-  } else {
-    $_SESSION['validation']['instruction'] = '';
   }
   $instruction = filter_var($instruction_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $tool_arr = isset($_POST['tool']) ? $_POST['tool'] : [];
   if (empty($tool_arr)) {
     $_SESSION['validation']['tool'] = 'Tools required for Assistant';
-  } else {
-    $_SESSION['validation']['tool'] = '';
   }
   $tools = [];
   if (!empty($tool_arr)) {
@@ -39,8 +34,6 @@ if (isset($_POST['submit'])) {
   $model_str = trim($_POST['gpt-model']);
   if (empty($model_str)) {
     $_SESSION['validation']['model'] = 'Model required for Assistant';
-  } else {
-    $_SESSION['validation']['model'] = '';
   }
   $model = filter_var($model_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   if (empty(array_filter($_SESSION['validation']))) {

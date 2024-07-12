@@ -1,7 +1,7 @@
 <?php
 include('header.php');
 $button_text = 'Create';
-$message = [];
+$message = $_SESSION['validation'] = [];
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
     $button_text = 'Update';
@@ -14,24 +14,19 @@ if (isset($_POST['submit'])) {
   $content_str = trim($_POST['content']);
   if (empty($content_str)) {
     $_SESSION['validation']['content'] = 'Please enter content for message';
-  } else {
-    $_SESSION['validation']['content'] = '';
   }
   $content = filter_var($content_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $thread_str = trim($_POST['thread_id']);
   if (empty($thread_str)) {
     $_SESSION['validation']['thread'] = 'Thread required for message';
-  } else {
-    $_SESSION['validation']['thread'] = '';
   }
   $thread = filter_var($thread_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
-      $thr_id = $_POST['thread_id'];
       $msg_id = $_POST['id'];
       $response = $openai->modify_message(
-              $thr_id,
+              $thread,
               $msg_id,
               $content
       );
@@ -45,7 +40,7 @@ if (isset($_POST['submit'])) {
     }
     if (isset($data['id'])) {
       $_SESSION['response']['msg'] = 'Message ' . $msg . ' successfully, MessageID <strong>' . $data['id'] . '</strong>';
-      echo '<script> location.replace("' . './messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
+      echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
       die;
     }
   }
@@ -97,9 +92,6 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
           <div class="col-sm-10">
             <input name="id" type="hidden" value="<?php
             echo text_val('id', $message);
-            ?>">
-            <input name="thread_id" type="hidden" value="<?php
-           echo text_val('thread_id', $message);
             ?>">
             <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
           </div>

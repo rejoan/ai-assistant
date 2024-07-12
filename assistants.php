@@ -10,7 +10,6 @@ if (isset($_GET['action'])) {
       die;
     }
   }
-
 }
 $assistants = $openai->list_assistants();
 ?>

@@ -25,7 +25,7 @@ require_once(__DIR__ . '/helper.php');
     <meta name="generator" content="Hugo 0.122.0">
     <title>chatGPT AI Assistant</title>
 
-    <link rel="canonical" href="https://getbootstrap.com/docs/5.3/examples/pricing/">
+    <link rel="canonical" href="https://sandbox9.marketmainframe.dev/">
 
 
     <link href="<?php echo APP_URL; ?>assets/bootstrap/css/bootstrap.min.css" rel="stylesheet">

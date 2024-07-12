@@ -2,6 +2,7 @@
 include('../header.php');
 $button_text = 'Create';
 $files = scandir('../docs');
+$_SESSION['validation'] = [];
 if (isset($_POST['submit'])) {
   $doc_str = trim($_POST['doc']);
   if (empty($doc_str)) {
@@ -27,8 +28,6 @@ if (isset($_POST['submit'])) {
   $purpose_str = trim($_POST['purpose']);
   if (empty($purpose_str)) {
     $_SESSION['validation']['purpose'] = 'Purpose required for file';
-  } else {
-    $_SESSION['validation']['purpose'] = '';
   }
   $purpose = filter_var($purpose_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 

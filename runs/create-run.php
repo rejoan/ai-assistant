@@ -1,45 +1,47 @@
 <?php
 include('../header.php');
 $button_text = 'Create';
+$_SESSION['validation'] = $theRun = [];
+if (isset($_GET['action'])) {
+  if ($_GET['action'] == 'modify') {
+    $button_text = 'Update';
+    $rid = trim($_GET['id']);
+    $tid = trim($_GET['tid']);
+    $theRun = $openai->get_run($tid, $rid);
+  }
+}
 if (isset($_POST['submit'])) {
-  $doc_str = trim($_POST['doc']);
-  if (empty($doc_str)) {
-    $_SESSION['validation']['doc'] = 'File required for upload';
+  $thread_str = trim($_POST['thread_id']);
+  if (empty($thread_str)) {
+    $_SESSION['validation']['thread'] = 'Thread required for run';
   }
-  $doc = filter_var($doc_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
-  $file_name = '../docs/' . $doc;
+  $thread = filter_var($thread_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
-  if (!isset($_POST['duplicate'])) {
-
-    $fileList = $openai->list_files();
-    if (isset($fileList['data'])) {
-      if (array_search($file_name, array_column($fileList['data'], 'filename')) !== false) {
-        $_SESSION['validation']['doc'] = 'This file already uploaded once';
-      }
-    }
+  $assistant_str = trim($_POST['assistant_id']);
+  if (empty($assistant_str)) {
+    $_SESSION['validation']['assistant'] = 'Assistant required for run';
   }
-
-  if (!file_exists($file_name)) {
-    $_SESSION['validation']['doc'] = 'File does not exist';
-  }
-  $file_type = mime_content_type($file_name);
-  $purpose_str = trim($_POST['purpose']);
-  if (empty($purpose_str)) {
-    $_SESSION['validation']['purpose'] = 'Purpose required for file';
-  } else {
-    $_SESSION['validation']['purpose'] = '';
-  }
-  $purpose = filter_var($purpose_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+  $assistant = filter_var($assistant_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
   if (empty(array_filter($_SESSION['validation']))) {
-    $data = $openai->create_file(
-            $file_name,
-            $purpose,
-            $file_type
-    );
+    if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
+      $run_id = $_POST['id'];
+      $data = $openai->modify_run(
+              $thread,
+              $run_id
+      );
+      $msg = 'updated';
+    } else {
+      $data = $openai->create_run(
+              $thread,
+              $assistant
+      );
+      $msg = 'created';
+    }
+
     if (!empty($data['id'])) {
-      $_SESSION['response']['msg'] = 'File created successfully, FileID <strong>' . $data['id'] . '</strong>';
-      echo '<script> location.replace("./files.php"); </script>';
+      $_SESSION['response']['msg'] = 'Run ' . $msg . ' successfully, RunID <strong>' . $data['id'] . '</strong>';
+      echo '<script> location.replace("./list.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
       die;
     }
   }
@@ -57,11 +59,11 @@ $assistants = $openai->list_assistants();
         <div class="mb-3 row">
           <label for="AssistantName" class="col-sm-2 col-form-label">Thread</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-doc" name="doc">
+            <select class="form-select shadow-none select2 select2-thread" name="thread_id">
               <option></option>
               <?php if (isset($tempArray['threads'])): ?>
                 <?php foreach ($tempArray['threads'] as $thread): ?>
-                  <option value="<?php echo $thread['id']; ?>"><?php echo $thread['id']; ?></option>
+                  <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $theRun); ?>><?php echo $thread['id']; ?></option>
                 <?php endforeach; ?>
               <?php endif; ?>
             </select>
@@ -71,24 +73,50 @@ $assistants = $openai->list_assistants();
             <?php endif; ?>
           </div>
         </div>
-        
+
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label">Assistants</label>
           <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-purpose" name="assistant_id">
+            <select class="form-select shadow-none select2 select2-assistant" name="assistant_id">
               <option></option>
-              <?php foreach ($assistants as $assistant):?>
-              <option value="<?php echo $assistant['id'];?>"><?php echo $assistant['name'];?></option>
+              <?php foreach ($assistants as $assistant): ?>
+                <option value="<?php echo $assistant['id']; ?>" <?php echo select_val('assistant_id', $assistant['id'], $theRun); ?>><?php echo $assistant['name']; ?></option>
               <?php endforeach; ?>
             </select>
             <?php if (!empty($_SESSION['validation']['assistant'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['assistant']; ?></div>
             <?php endif; ?>
           </div>
         </div>
+
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Additional Messages</label>
+          <div class="col-sm-10">
+            <select id="additional_messages" class="form-select shadow-none" name="additional_messages">
+            </select>
+          </div>
+        </div>
+
+
+        <?php if (isset($theRun['status'])): ?>
+          <div class="mb-3 row">
+            <label class="col-sm-2 col-form-label">Info</label>
+            <div class="col-sm-10">
+              <p>Status: <?php echo $theRun['status']; ?></p>
+              <p>Error: <?php
+                echo (!empty($theRun['last_error'])) ? $theRun['last_error']['code'] . '=' . $theRun['last_error']['message']
+                          : '';
+                ?></p>
+            </div>
+          </div>
+        <?php endif; ?>
+
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label"></label>
           <div class="col-sm-10">
+            <input name="id" type="hidden" value="<?php
+            echo text_val('id', $theRun);
+            ?>">
             <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
           </div>
         </div>
@@ -97,17 +125,72 @@ $assistants = $openai->list_assistants();
   </div>
 </div>
 <?php
+$apiKEY = OPENAI_API_KEY;
 session_destroy();
 ?>
 <script>
   $(document).ready(function () {
-    $('.select2').select2({
+    $('.select2-thread').select2({
       placeholder: 'Please choose a thread',
       allowClear: true
     });
+    $('.select2-assistant').select2({
+      placeholder: 'Please choose a assistant',
+      allowClear: true
+    });
+    $('#additional_messages').select2({
+      disabled: true
+    });
+    $('.select2-thread').on('select2:select', function (e) {
+      $('#additional_messages').select2({
+        data: [{id: '', text: ''}],
+        placeholder: 'Please choose a test',
+        allowClear: true,
+        disabled: false
+      });
+      var resource = e.params.data;
+      jQuery.ajax({
+        url: '<?php echo APP_URL; ?>data-s.php',
+        type: 'post',
+        context: this,
+        dataType: 'json',
+        data: {
+          thid: resource.id
+        },
+        beforeSend: function () {
+
+        },
+        success: function (response) {
+          var option = [];
+          var result = response.data;
+          for (var i = 0; i < result.length; i++) {
+            if (result[i].role === 'user') {
+              var fulltext = '';
+              if (result[i].content[0] !== 'undefined') {
+                fulltext = result[i].content[0].text.value;
+              }
+              option.push({id: result[i].id, text: fulltext.substring(0, 50)});
+            }
+          }
+          option.unshift({id: '', text: ''});
+          $('#additional_messages').select2({
+            data: option,
+            placeholder: 'Please choose a message',
+            allowClear: true,
+            disabled: false
+          });
+        },
+        complete: function () {
+
+        },
+        error: function (xmlhttprequest, textstatus, message) {
+
+        }
+      });
+    });
 <?php if (isset($_POST['submit'])): ?>
-      $('.select2-doc').val('<?php echo $_POST['doc']; ?>').trigger('change');
-      $('.select2-purpose').val('<?php echo $_POST['purpose']; ?>').trigger('change');
+      $('.select2-thread').val('<?php echo $_POST['thread_id']; ?>').trigger('change');
+      $('.select2-assistant').val('<?php echo $_POST['assistant_id']; ?>').trigger('change');
 <?php endif; ?>
   });
 </script>

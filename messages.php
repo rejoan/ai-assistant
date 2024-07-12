@@ -6,15 +6,14 @@ if (isset($_GET['action'])) {
     $mid = trim($_GET['id']);
     $data = $openai->remove_message($tid, $mid);
     $_SESSION['response']['msg'] = 'Message deleted successfully, MessageID <strong>' . $data['id'] . '</strong>';
-    echo '<script> location.replace("./messages.php?action=display&tid=' . $tid.'"); </script>';
+    echo '<script> location.replace("./messages.php?action=display&tid=' . $tid . '"); </script>';
     die;
   }
   $messages = $openai->list_messages($tid);
-  if(!empty($messages['error'])){
+  if (!empty($messages['error'])) {
     $_SESSION['response']['msg'] = $messages['error']['message'];
   }
-  
-}else{
+} else {
   $_SESSION['response']['msg'] = 'Wrong link. Thread not available';
 }
 ?>
@@ -22,7 +21,7 @@ if (isset($_GET['action'])) {
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
   <?php endif; ?>
-    <p><a class="btn btn-dark" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $_GET['tid']; ?>"><i class="bi bi-file-plus"></i> New Message</a></p>
+  <p><a class="btn btn-dark" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $_GET['tid']; ?>"><i class="bi bi-file-plus"></i> New Message</a></p>
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
@@ -39,9 +38,13 @@ if (isset($_GET['action'])) {
             ?>
             <tr>
               <th scope="row"><?php echo $message['id']; ?></th>
-              <td><?php foreach($message['content'] as $c){echo $c['type'].': '.$c['text']['value'].'<br/>';} ?></td>
+              <td><?php
+                foreach ($message['content'] as $c) {
+                  echo $c['type'] . ': ' . $c['text']['value'] . '<br/>';
+                }
+                ?></td>
               <td><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
-              <td><a href="./create-message.php?action=modify&tid=<?php echo $message['thread_id'];?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a href="./create-message.php?action=modify&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

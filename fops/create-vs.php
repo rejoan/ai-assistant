@@ -1,6 +1,7 @@
 <?php
 include('../header.php');
 $button_text = 'Create';
+$_SESSION['validation'] = [];
 $files = $openai->list_files();
 if (isset($_POST['submit'])) {
   $file_ids = $_POST['uploaded_file'];
@@ -11,8 +12,6 @@ if (isset($_POST['submit'])) {
   $name_str = trim($_POST['vs_name']);
   if (empty($name_str)) {
     $_SESSION['validation']['vs_name'] = 'Please provide a vector store name';
-  } else {
-    $_SESSION['validation']['vs_name'] = '';
   }
   $vs_name = filter_var($name_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
 
