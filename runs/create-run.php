@@ -1,11 +1,11 @@
 <?php
 session_start();
 include('../header.php');
-$button_text = 'Create';
+$button_text = 'Run Thread';
 $_SESSION['validation'] = $theRun = [];
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
-    $button_text = 'Update';
+    $button_text = 'Update Run';
     $rid = trim($_GET['id']);
     $tid = trim($_GET['tid']);
     $theRun = $openai->get_run($tid, $rid);
@@ -33,9 +33,20 @@ if (isset($_POST['submit'])) {
       );
       $msg = 'updated';
     } else {
+      $msg_id = $_POST['additional_messages'];
+      $message = $openai->get_message($thread, $msg_id);
+      $role = $content = '';
+      if(isset($message['role'])){
+        $role = $message['role'];
+      }
+      if(isset($message['content'][0])){
+        $content = $message['content'][0]['text']['value'];
+      }
       $data = $openai->create_run(
               $thread,
-              $assistant
+              $assistant,
+              $role,
+              $content
       );
       $msg = 'created';
     }
@@ -139,25 +150,24 @@ $assistants = $openai->list_assistants();
       disabled: true
     });
     $('.select2-thread').on('select2:select', function (e) {
-      $('#additional_messages').select2({
-        data: [{id: '', text: ''}],
-        placeholder: 'Please choose a test',
-        allowClear: true,
-        disabled: false
-      });
       var resource = e.params.data;
       jQuery.ajax({
         url: '<?php echo APP_URL; ?>data-s.php',
         type: 'post',
         context: this,
         dataType: 'json',
+        cache: false,
         data: {
           thid: resource.id
         },
         beforeSend: function () {
-
+          $('#additional_messages').select2({
+            disabled:true,
+            placeholder: 'Loading options...'
+          });
         },
         success: function (response) {
+          $('#additional_messages').val(null).empty().select2('destroy');
           var option = [];
           var result = response.data;
           for (var i = 0; i < result.length; i++) {
@@ -176,9 +186,6 @@ $assistants = $openai->list_assistants();
             allowClear: true,
             disabled: false
           });
-        },
-        complete: function () {
-
         },
         error: function (xmlhttprequest, textstatus, message) {
 

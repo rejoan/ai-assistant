@@ -159,11 +159,8 @@ class ChatGAssistant {
    * @throws \Exception
    */
   public function get_thread($thread_id) {
-    $response = $this->send_get_request("/threads/{$thread_id}");
+    $response = $this->send_get_request('/threads/'.$thread_id);
 
-    if (empty($response['id'])) {
-      throw new \Exception('Unable to retrive a thread');
-    }
     return $response;
   }
 
@@ -469,10 +466,18 @@ class ChatGAssistant {
    * @return type
    * @throws \Exception
    */
-  public function create_run($thread_id, $assistant_id) {
-    $response = $this->send_post_request(
-            "/threads/{$thread_id}/runs",
-            array('assistant_id' => $assistant_id)
+  public function create_run($thread_id, $assistant_id,$role,$content) {
+    $params['assistant_id'] = $assistant_id;
+    $additional_messages = [];
+    if (!empty($role)) {
+      $additional_messages[] = [
+          'role' => $role,
+          'content' => $content
+      ];
+      $params['additional_messages'] = $additional_messages;
+    }
+    $response = $this->send_post_request('/threads/' . $thread_id . '/runs',
+            $params
     );
     return $response;
   }

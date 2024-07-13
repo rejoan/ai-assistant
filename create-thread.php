@@ -100,8 +100,8 @@ $vectors = $openai->list_vectors();
           <div class="col-sm-10">
             <select class="form-select shadow-none select2" name="role">
               <option></option>
-              <option value="user" <?php echo select_val('role', 'user', $thread);?>>User</option>
-              <option value="assistant" <?php echo select_val('role', 'assistant', $thread);?>>Assistant</option>
+              <option value="user">User</option>
+              <option value="assistant">Assistant</option>
             </select>
             <?php if (!empty($_SESSION['validation']['role'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['role']; ?></div>
@@ -114,7 +114,7 @@ $vectors = $openai->list_vectors();
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label">Content</label>
           <div class="col-sm-10">
-            <textarea class="form-control shadow-none" name="content"><?php echo text_val('content', $thread);?></textarea>
+            <textarea class="form-control shadow-none" name="content"></textarea>
             <?php if (!empty($_SESSION['validation']['content'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
             <?php endif; ?>
