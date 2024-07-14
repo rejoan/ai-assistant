@@ -1,5 +1,4 @@
 <?php
-session_start();
 include('header.php'); ?>
 <div class="col-12">
   <div class="accordion accordion-flush" id="accordionFlushExample">

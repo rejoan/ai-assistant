@@ -1,5 +1,4 @@
 <?php
-session_start();
 include('../header.php');
 $button_text = 'Run Thread';
 $_SESSION['validation'] = $theRun = [];

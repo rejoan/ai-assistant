@@ -25,17 +25,29 @@ function text_val($input_name, $edit, $alt_text = 'value') {
  * @param array $edit
  * @return string
  */
-function select_val($select_name, $option_val, $edit) {
+function select_val($select_name, $option_val, $edit, $key_search = false) {
   if (isset($_POST[$select_name])) {
     if (is_array($_POST[$select_name])) {
-      if(array_search($option_val, $_POST[$select_name]) !== false){
+      if (array_search($option_val, $_POST[$select_name]) !== false) {
         return 'selected="selected"';
       }
     }
     return $_POST[$select_name] == $option_val ? 'selected="selected"' : '';
   }
-  
+
   if (isset($edit[$select_name])) {
+    if (is_array($edit[$select_name])) {
+      if (array_search($option_val, $edit[$select_name]) !== false) {
+        return 'selected="selected"';
+      }
+    }
     return $edit[$select_name] == $option_val ? 'selected="selected"' : '';
+  }
+  if ($key_search) {
+    if (isset($edit)) {
+      if (array_key_exists($option_val, $edit)) {
+        return 'selected="selected"';
+      }
+    }
   }
 }

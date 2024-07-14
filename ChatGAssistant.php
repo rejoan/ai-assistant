@@ -139,13 +139,19 @@ class ChatGAssistant {
 
   /**
    * 
-   * @param type $id
-   * @param type $tool_resources
-   * @return type
+   * @param string $id
+   * @param array $tool_resources
+   * @return array
    */
-  public function modify_thread($id, $tool_resources = []) {
+  public function modify_thread($id, $file_ids, $vector_store_ids) {
     $params = array();
-    if (!empty($tool_resources)) {
+    $tool_resources = [];
+    if (!empty($file_ids)) {
+      $tool_resources['code_interpreter']['file_ids'] = $file_ids;
+      $params['tool_resources'] = $tool_resources;
+    }
+    if (!empty($vector_store_ids)) {
+      $tool_resources['file_search']['vector_store_ids'] = [$vector_store_ids];
       $params['tool_resources'] = $tool_resources;
     }
     $response = $this->send_post_request('/threads/' . $id, $params);
@@ -159,7 +165,7 @@ class ChatGAssistant {
    * @throws \Exception
    */
   public function get_thread($thread_id) {
-    $response = $this->send_get_request('/threads/'.$thread_id);
+    $response = $this->send_get_request('/threads/' . $thread_id);
 
     return $response;
   }
@@ -466,7 +472,7 @@ class ChatGAssistant {
    * @return type
    * @throws \Exception
    */
-  public function create_run($thread_id, $assistant_id,$role,$content) {
+  public function create_run($thread_id, $assistant_id, $role, $content) {
     $params['assistant_id'] = $assistant_id;
     $additional_messages = [];
     if (!empty($role)) {

@@ -1,5 +1,4 @@
 <?php
-session_start();
 include('header.php');
 $button_text = 'Create';
 $_SESSION['validation'] = [];
