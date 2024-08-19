@@ -51,3 +51,24 @@ function select_val($select_name, $option_val, $edit, $key_search = false) {
     }
   }
 }
+
+function connect_db() {
+  mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
+
+  $mysqli = new mysqli(HOST, DB_USER, DB_PASS, DB_NAME);
+  if ($mysqli->connect_errno) {
+    throw new RuntimeException('mysqli connection error: ' . $mysqli->connect_error);
+  }
+  $mysqli->set_charset('utf8mb4');
+  if ($mysqli->errno) {
+    throw new RuntimeException('mysqli error: ' . $mysqli->error);
+  }
+  return $mysqli;
+}
+
+function get_threads() {
+  $mysqli = connect_db();
+  $query = 'SELECT * FROM threads';
+  $result = $mysqli->query($query);
+  return $result;
+}

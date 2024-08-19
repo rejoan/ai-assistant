@@ -35,27 +35,30 @@ if (isset($_GET['action'])) {
         </tr>
       </thead>
       <tbody>
-        <?php if (isset($tempArray['threads'])): ?>
-          <?php foreach ($tempArray['threads'] as $thread): ?>
-            <tr>
-              <th><?php echo $thread['id']; ?></th>
-              <td><?php echo date('d, M Y h:i A', $thread['created_at']); ?></td>
-              <td>
+        <?php foreach ($tempArray as $thread): ?>
+          <tr>
+            <th><?php echo $thread['id']; ?></th>
+            <td><?php echo date('d, M Y h:i A', $thread['created_at']); ?></td>
+            <td>
               <?php
-              if(isset($thread['tool_resources']['file_search']['vector_store_ids'][0])){
-                echo 'VID: '.$thread['tool_resources']['file_search']['vector_store_ids'][0].'<br/>';
+              $tool_resources = json_decode($thread['tool_resources'], true);
+
+              if (isset($tool_resources['code_interpreter'])) {
+                foreach ($tool_resources['code_interpreter']['file_ids'] as $file) {
+                  echo 'FID: '.$file . '</br/>';
+                }
               }
-              if(isset($thread['tool_resources']['code_interpreter']['file_ids'])){
-                foreach($thread['tool_resources']['code_interpreter']['file_ids'] as $f){
-                  echo 'FID: '.$f.'<br/>';
+
+              if (isset($tool_resources['file_search'])) {
+                foreach ($tool_resources['file_search']['vector_store_ids'] as $vector) {
+                  echo $vector . '</br/>';
                 }
               }
               ?>
-              </td>
-              <td><a class="btn btn-sm btn-dark mb-1 me-1" title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a><a title="Create Message" class="btn btn-sm btn-dark mb-1 me-1" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $thread['id']; ?>"><i class="bi bi-envelope-plus-fill"></i></a><a title="Modify Thread" class="btn btn-sm btn-dark mb-1 me-1" href="./create-thread.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a><a title="Runs list" class="btn btn-sm btn-dark me-1" href="./runs/list.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-bricks"></i></a><a class="btn btn-sm btn-danger me-1" title="Delete Thread" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
-            </tr>
-          <?php endforeach; ?>
-        <?php endif; ?>
+            </td>
+            <td><a class="btn btn-sm btn-dark mb-1 me-1" title="Show Messages" href="./messages.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-card-list"></i></a><a title="Create Message" class="btn btn-sm btn-dark mb-1 me-1" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $thread['id']; ?>"><i class="bi bi-envelope-plus-fill"></i></a><a title="Modify Thread" class="btn btn-sm btn-dark mb-1 me-1" href="./create-thread.php?action=modify&id=<?php echo $thread['id']; ?>"><i class="bi bi-pencil-fill"></i></a><a title="Runs list" class="btn btn-sm btn-dark me-1" href="./runs/list.php?action=display&tid=<?php echo $thread['id']; ?>"><i class="bi bi-bricks"></i></a><a class="btn btn-sm btn-danger me-1" title="Delete Thread" onclick="return confirm('Are you sure you want to delete?');" href="./threads.php?action=delete&id=<?php echo $thread['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+          </tr>
+        <?php endforeach; ?>
       </tbody>
     </table>
   </div>

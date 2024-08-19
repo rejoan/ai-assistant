@@ -7,14 +7,8 @@ require_once(__DIR__ . '/config.php');
 use ChatGPTA\ChatGAssistant;
 
 $openai = new ChatGAssistant(OPENAI_API_KEY);
-$filename = __DIR__ . '/threads.json';
-if (!file_exists($filename)) {
-  $threadList = ['threads' => []];
-  file_put_contents($filename, json_encode($threadList));
-}
-$tds = file_get_contents($filename);
-$tempArray = json_decode($tds, true);
 require_once(__DIR__ . '/helper.php');
+$tempArray = get_threads();
 ?>
 <!doctype html>
 <html lang="en" data-bs-theme="auto">

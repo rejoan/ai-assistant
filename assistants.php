@@ -6,7 +6,7 @@ if (isset($_GET['action'])) {
     $data = $openai->remove_assistant($id);
     if ($data['deleted']) {
       $_SESSION['response']['msg'] = 'Assistant deleted successfully, AssistantID <strong>' . $data['id'] . '</strong>';
-      header('Location: ' . $_SERVER['PHP_SELF']);
+      echo '<script> location.replace("./assistants.php"); </script>';
       die;
     }
   }
