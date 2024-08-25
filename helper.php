@@ -52,6 +52,11 @@ function select_val($select_name, $option_val, $edit, $key_search = false) {
   }
 }
 
+/**
+ * connect to DB
+ * @return \mysqli
+ * @throws RuntimeException
+ */
 function connect_db() {
   mysqli_report(MYSQLI_REPORT_ERROR | MYSQLI_REPORT_STRICT);
 
@@ -66,9 +71,46 @@ function connect_db() {
   return $mysqli;
 }
 
+/**
+ * 
+ * @return type
+ */
 function get_threads() {
   $mysqli = connect_db();
   $query = 'SELECT * FROM threads';
   $result = $mysqli->query($query);
   return $result;
+}
+
+/**
+ * 
+ * @param type $id
+ * @return type
+ */
+function delete_thread($id){
+  $mysqli = connect_db();
+  $query = 'DELETE FROM threads WHERE id="'.$id.'"';
+  $result = $mysqli->query($query);
+  return $result;
+}
+
+/**
+ * save a thread
+ * @param array $data
+ * @return type
+ */
+function create_thread($data){
+  $values = implode(',', $data);
+  $mysqli = connect_db();
+  $query = 'INSERT INTO threads(id,object,created_at,metadata,tool_resources) VALUES ('.$values.')';
+  $mysqli->query($query);
+  return $mysqli->insert_id;
+}
+
+function edit_thread($data){
+  $values = (array) $data;
+  $mysqli = connect_db();
+  $query = 'UPDATE threads SET object="'.$values['object'].'",metadata="'.json_encode($values['metadata']).'",tool_resources=\''.json_encode($values['tool_resources']).'\' WHERE id="'.$values['id'].'"';
+  $mysqli->query($query);
+  return $mysqli->insert_id;
 }

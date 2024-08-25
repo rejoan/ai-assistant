@@ -58,14 +58,8 @@ if (isset($_POST['submit'])) {
         die;
       }
       if (!empty($data['id'])) {
-        $key = array_search($data['id'], array_column($tempArray['threads'], 'id'));
-        $replacements = [
-            $key => $data
-        ];
-        $replaced = array_replace($tempArray['threads'], $replacements);
-        $jsonData = json_encode($replaced);
+        edit_thread($data);
       }
-
       $msg = 'modified';
     } else {
       $data = $openai->create_thread($role, $content, $file_ids, $vector_store_ids);
@@ -75,11 +69,8 @@ if (isset($_POST['submit'])) {
         die;
       }
       if (!empty($data)) {
-        array_push($tempArray['threads'], $data);
-        $jsonData = json_encode($tempArray);
+        create_thread($data);
       }
-      //make array to json string
-      file_put_contents($filename, $jsonData);
       $msg = 'created';
     }
     if (!empty($data['id'])) {

@@ -4,17 +4,17 @@ if (isset($_GET['action'])) {
   if ($_GET['action'] == 'delete') {
     $id = trim($_GET['id']);
     $data = $openai->remove_thread($id);
+    if (isset($data['error'])) {
+      $_SESSION['response']['msg'] = $data['error']['message'];
+      delete_thread($id);
+      echo '<script> location.replace("./threads.php"); </script>';
+      die;
+    }
     if ($data['deleted']) {
-      $key = array_search($data['id'], array_column($tempArray['threads'], 'id'));
-      if ($key !== false) {
-        unset($tempArray['threads'][$key]);
-      }
-      //make array to json string
-      $jsonData = json_encode($tempArray);
-      file_put_contents($filename, $jsonData);
+      delete_thread($data['id']);
     }
   }
-  $_SESSION['response']['msg'] = 'Thread created successfully, ThreadID <strong>' . $data['id'] . '</strong>';
+  $_SESSION['response']['msg'] = 'Thread deleted successfully, ThreadID <strong>' . $data['id'] . '</strong>';
   echo '<script> location.replace("./threads.php"); </script>';
   die;
 }
