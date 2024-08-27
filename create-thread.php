@@ -58,7 +58,7 @@ if (isset($_POST['submit'])) {
         die;
       }
       if (!empty($data['id'])) {
-        edit_thread($data);
+        edit_thread($data);return;
       }
       $msg = 'modified';
     } else {
@@ -69,7 +69,7 @@ if (isset($_POST['submit'])) {
         die;
       }
       if (!empty($data)) {
-        create_thread($data);
+        create_thread($data);return;
       }
       $msg = 'created';
     }
@@ -80,8 +80,6 @@ if (isset($_POST['submit'])) {
     }
   }
 }
-$files = $openai->list_files();
-$vectors = $openai->list_vectors();
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
@@ -136,8 +134,8 @@ $vectors = $openai->list_vectors();
           <div class="col-sm-10">
             <select class="form-select shadow-none file-ids" name="file_ids[]" multiple="multiple">
               <option></option>
-              <?php if (isset($files['data'])): ?>
-                <?php foreach ($files['data'] as $file):$fileN = explode('/', $file['filename']); ?>
+              <?php if (isset($thread['tool_resources']['code_interpreter'])): ?>
+                <?php foreach ($thread['tool_resources']['code_interpreter']['file_ids'] as $fileID):$file = $openai->retrive_file($fileID);$fileN = explode('/', $file['filename']); ?>
                   <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_ids', $file['id'], $thread['tool_resources']['code_interpreter']); ?>><?php echo end($fileN); ?></option>
                 <?php endforeach; ?>
               <?php endif; ?>
@@ -155,8 +153,8 @@ $vectors = $openai->list_vectors();
           <div class="col-sm-10">
             <select class="form-select shadow-none vector-ids" name="vector_store_ids">
               <option></option>
-              <?php if (isset($vectors['data'])): ?>
-                <?php foreach ($vectors['data'] as $vector): ?>
+              <?php if (isset($thread['tool_resources']['file_search'])): ?>
+                <?php foreach ($thread['tool_resources']['file_search']['vector_store_ids'] as $vectorID):$vector = $openai->retrive_vs($vectorID); ?>
                   <option value="<?php echo $vector['id']; ?>" <?php echo select_val('vector_store_ids', $vector['id'], $thread['tool_resources']['file_search']); ?>><?php echo $vector['name']; ?></option>
                 <?php endforeach; ?>
               <?php endif; ?>

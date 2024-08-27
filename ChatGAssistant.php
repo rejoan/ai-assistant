@@ -560,6 +560,11 @@ class ChatGAssistant {
     return $response;
   }
 
+  public function retrive_file($file_id) {
+    $response = $this->send_get_request('/files/' . $file_id);
+    return $response;
+  }
+
   /**
    * get uploaded file list
    * @return type
@@ -601,6 +606,16 @@ class ChatGAssistant {
    */
   public function list_vectors() {
     $response = $this->send_get_request("/vector_stores");
+    return $response;
+  }
+
+  /**
+   * 
+   * @param type $vid
+   * @return type
+   */
+  public function retrive_vs($vid) {
+    $response = $this->send_get_request('/vector_stores/' . $vid);
     return $response;
   }
 

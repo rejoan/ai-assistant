@@ -103,6 +103,7 @@ function create_thread($data){
   $values = implode(',', $data);
   $mysqli = connect_db();
   $query = 'INSERT INTO threads(id,object,created_at,metadata,tool_resources) VALUES ('.$values.')';
+  echo $query;return;
   $mysqli->query($query);
   return $mysqli->insert_id;
 }
@@ -111,6 +112,7 @@ function edit_thread($data){
   $values = (array) $data;
   $mysqli = connect_db();
   $query = 'UPDATE threads SET object="'.$values['object'].'",metadata="'.json_encode($values['metadata']).'",tool_resources=\''.json_encode($values['tool_resources']).'\' WHERE id="'.$values['id'].'"';
+  echo $query;return;
   $mysqli->query($query);
   return $mysqli->insert_id;
 }
