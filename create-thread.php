@@ -3,9 +3,10 @@ include('header.php');
 $button_text = 'Create';
 $thread = [];
 $_SESSION['validation'] = [];
-$thread['tool_resources'] = [];
-$thread['tool_resources']['code_interpreter'] = [];
-$thread['tool_resources']['file_search'] = [];
+$file_list = $openai->list_files();
+$files = $file_list['data'];
+$vector_list = $openai->list_vectors();
+$vectors = $vector_list['data'];
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
     $button_text = 'Update';
@@ -13,6 +14,9 @@ if (isset($_GET['action'])) {
     $thread = $openai->get_thread($tid);
   }
 }
+$tool_resources = isset($thread['tool_resources']) ? $thread['tool_resources']:[];
+$code_interpreter = isset($thread['tool_resources']['code_interpreter']) ? $thread['tool_resources']['code_interpreter']:[];
+$file_search = isset($thread['tool_resources']['file_search'])?$thread['tool_resources']['file_search']:[];
 if (isset($_POST['submit'])) {
   if (strpos($_SERVER['HTTP_REFERER'], 'modify') == false) {//if create
     $role_str = trim($_POST['role']);
@@ -58,7 +62,7 @@ if (isset($_POST['submit'])) {
         die;
       }
       if (!empty($data['id'])) {
-        edit_thread($data);return;
+        edit_thread($data);
       }
       $msg = 'modified';
     } else {
@@ -69,7 +73,7 @@ if (isset($_POST['submit'])) {
         die;
       }
       if (!empty($data)) {
-        create_thread($data);return;
+        create_thread($data);
       }
       $msg = 'created';
     }
@@ -122,8 +126,8 @@ if (isset($_POST['submit'])) {
           <div class="col-sm-10">
             <select class="form-select shadow-none tool-resources" name="tools[]" multiple="multiple">
               <option></option>
-              <option value="code_interpreter" <?php echo select_val('tools', 'code_interpreter', $thread['tool_resources'], true); ?>>Code Interpreter</option>
-              <option value="file_search" <?php echo select_val('tools', 'file_search', $thread['tool_resources'], true); ?>>File Search</option>
+              <option value="code_interpreter" <?php echo select_val('tools', 'code_interpreter', $tool_resources, true); ?>>Code Interpreter</option>
+              <option value="file_search" <?php echo select_val('tools', 'file_search', $tool_resources, true); ?>>File Search</option>
             </select>
             <div class="form-text">Provide role for your thread message</div>
           </div>
@@ -134,11 +138,12 @@ if (isset($_POST['submit'])) {
           <div class="col-sm-10">
             <select class="form-select shadow-none file-ids" name="file_ids[]" multiple="multiple">
               <option></option>
-              <?php if (isset($thread['tool_resources']['code_interpreter'])): ?>
-                <?php foreach ($thread['tool_resources']['code_interpreter']['file_ids'] as $fileID):$file = $openai->retrive_file($fileID);$fileN = explode('/', $file['filename']); ?>
-                  <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_ids', $file['id'], $thread['tool_resources']['code_interpreter']); ?>><?php echo end($fileN); ?></option>
+                <?php
+                foreach ($files as $file):
+                $fileN = explode('/', $file['filename']); 
+                ?>
+                  <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_ids', $file['id'], $code_interpreter); ?>><?php echo end($fileN); ?></option>
                 <?php endforeach; ?>
-              <?php endif; ?>
             </select>
             <?php if (!empty($_SESSION['validation']['code_interpreter'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['code_interpreter']; ?></div>
@@ -153,11 +158,9 @@ if (isset($_POST['submit'])) {
           <div class="col-sm-10">
             <select class="form-select shadow-none vector-ids" name="vector_store_ids">
               <option></option>
-              <?php if (isset($thread['tool_resources']['file_search'])): ?>
-                <?php foreach ($thread['tool_resources']['file_search']['vector_store_ids'] as $vectorID):$vector = $openai->retrive_vs($vectorID); ?>
-                  <option value="<?php echo $vector['id']; ?>" <?php echo select_val('vector_store_ids', $vector['id'], $thread['tool_resources']['file_search']); ?>><?php echo $vector['name']; ?></option>
+                <?php  foreach ($vectors as $vector): ?>
+                  <option value="<?php echo $vector['id']; ?>" <?php echo select_val('vector_store_ids', $vector['id'], $file_search); ?>><?php echo $vector['name']; ?></option>
                 <?php endforeach; ?>
-              <?php endif; ?>
             </select>
             <?php if (!empty($_SESSION['validation']['file_search'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['file_search']; ?></div>
@@ -187,9 +190,8 @@ if (isset($_POST['submit'])) {
     $('.vector-ids').select2({
       placeholder: 'Please choose vectors',
       allowClear: true,
-      disabled: <?php echo select_val('tools', 'file_search', $thread['tool_resources'], true)
-== 'selected="selected"' ? 'false' : 'true';
-?>
+      disabled: <?php echo select_val('tools', 'file_search', $tool_resources, true)
+== 'selected="selected"' ? 'false' : 'true';?>
     });
     $('.tool-resources').select2({
       placeholder: 'Please choose tool resource',
@@ -235,9 +237,8 @@ if (isset($_POST['submit'])) {
     $('.file-ids').select2({
       placeholder: 'Please choose file',
       allowClear: true,
-      disabled: <?php echo select_val('tools', 'code_interpreter', $thread['tool_resources'], true)
-== 'selected="selected"' ? 'false' : 'true';
-?>
+      disabled: <?php echo select_val('tools', 'code_interpreter', $tool_resources, true)
+== 'selected="selected"' ? 'false' : 'true';?>
     });
 
   });

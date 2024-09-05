@@ -37,15 +37,15 @@ if (isset($_GET['action'])) {
       <tbody>
         <?php foreach ($tempArray as $thread): ?>
           <tr>
-            <th><?php echo $thread['id']; ?></th>
-            <td><?php echo date('d, M Y h:i A', $thread['created_at']); ?></td>
+            <td><?php echo $thread['id']; ?></td>
+            <td style="font-size:10px;"><?php echo date('d M y h:i A', $thread['created_at']); ?></td>
             <td>
               <?php
               $tool_resources = json_decode($thread['tool_resources'], true);
 
               if (isset($tool_resources['code_interpreter'])) {
                 foreach ($tool_resources['code_interpreter']['file_ids'] as $file) {
-                  echo 'FID: '.$file . '</br/>';
+                  echo $file . '</br/>';
                 }
               }
 
