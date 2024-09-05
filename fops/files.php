@@ -19,8 +19,9 @@ $files = $openai->list_files();
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
-        <tr>
+        <tr class="text-center">
           <th scope="col">SR</th>
+          <th scope="col">FileID</th>
           <th scope="col">Purpose</th>
           <th scope="col">Filename</th>
           <th scope="col">Created</th>
@@ -39,7 +40,7 @@ $files = $openai->list_files();
               <td><?php echo $file['purpose']; ?></td>
               <td><?php echo end($name); ?></td>
               <td><?php echo date('d M y h:i A', $file['created_at']); ?></td>
-              <td><a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="../fops/files.php?action=delete&id=<?php echo $file['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="../fops/files.php?action=delete&id=<?php echo $file['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
 <?php endif; ?>

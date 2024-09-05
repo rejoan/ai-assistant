@@ -27,7 +27,7 @@ if (isset($_GET['action'])) {
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
-        <tr>
+        <tr class="text-center">
           <th scope="col">SR</th>
           <th scope="col" style="width: 20%">ThreadID</th>
           <th scope="col">Created</th>
@@ -40,7 +40,7 @@ if (isset($_GET['action'])) {
           <tr>
             <td><?php echo $k+1; ?></td>
             <td><?php echo $thread['id']; ?></td>
-            <td style="font-size:10px;"><?php echo date('d M y h:i A', $thread['created_at']); ?></td>
+            <td><?php echo date('d M y h:i A', $thread['created_at']); ?></td>
             <td>
               <?php
               $tool_resources = json_decode($thread['tool_resources'], true);

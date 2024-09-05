@@ -20,7 +20,7 @@ $assistants = $openai->list_assistants();
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
-        <tr>
+        <tr class="text-center">
           <th scope="col">SR</th>
           <th scope="col">AssistantID</th>
           <th scope="col">Name</th>
@@ -40,7 +40,7 @@ $assistants = $openai->list_assistants();
             <td><?php echo date('d, M Y h:i A', $assistant['created_at']); ?></td>
             <td><?php echo implode(',',array_column($assistant['tools'],'type')); ?></td>
             <td><?php echo $assistant['instructions']; ?></td>
-            <td><a href="./create-assistant.php?action=modify&id=<?php echo $assistant['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./assistants.php?action=delete&id=<?php echo $assistant['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+            <td style="width:10%;"><a class="btn btn-sm btn-dark" href="./create-assistant.php?action=modify&id=<?php echo $assistant['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./assistants.php?action=delete&id=<?php echo $assistant['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
         <?php endforeach; ?>
       </tbody>

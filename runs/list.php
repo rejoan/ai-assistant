@@ -21,7 +21,7 @@ $runs = $openai->list_runs($tid);
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
-        <tr>
+        <tr class="text-center">
           <th scope="col">SR</th>
           <th scope="col">RunID</th>
           <th scope="col">AssistantID</th>

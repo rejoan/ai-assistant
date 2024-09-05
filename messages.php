@@ -23,10 +23,11 @@ if (isset($_GET['action'])) {
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
-        <tr>
+        <tr class="text-center">
           <th scope="col">SR</th>
           <th scope="col">MessageID</th>
           <th scope="col">Message</th>
+          <th scope="col">Info</th>
           <th scope="col">Created</th>
           <th scope="col">Actions</th>
         </tr>
@@ -37,14 +38,17 @@ if (isset($_GET['action'])) {
             ?>
             <tr>
               <td scope="row"><?php echo $k+1; ?></td>
-              <td scope="row"><?php echo $message['id']; ?></td>
-              <td><?php
+              <td style="word-break: break-all;width:15%;"><?php echo $message['id']; ?></td>
+              <td>
+                <?php
                 foreach ($message['content'] as $c) {
                   echo $c['type'] . ': ' . $c['text']['value'] . '<br/>';
                 }
-                ?></td>
-              <td><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
-              <td><a href="./create-message.php?action=modify&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+                ?>
+              </td>
+              <td style="word-break: break-all;width:20%;"><?php echo $message['assistant_id'].'<br/>'.$message['role'].'<br/>'.$message['run_id']; ?></td>
+              <td style="width:10%;"><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
+              <td style="width:10%;"><a class="btn btn-sm btn-dark" href="./create-message.php?action=modify&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
         <?php endif; ?>

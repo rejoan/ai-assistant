@@ -66,6 +66,7 @@ if (isset($_POST['submit'])) {
                 <option value="<?php echo $file; ?>"><?php echo $file; ?></option>
               <?php endforeach; ?>
             </select>
+            <div class="form-text">Above documents are available in <strong>/docs</strong> directory</div>
 
             <?php if (!empty($_SESSION['validation']['doc'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['doc']; ?></div>

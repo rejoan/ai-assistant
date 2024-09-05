@@ -39,7 +39,7 @@ $tempArray = get_threads();
     <meta name="theme-color" content="#712cf9">
   </head>
   <body>
-    <div class="container">
+    <div class="container-fluid">
       <header>
         <div class="d-flex flex-column flex-md-row align-items-center pb-3 mb-4 border-bottom">
           <a href="<?php echo APP_URL; ?>" class="d-flex align-items-center link-body-emphasis text-decoration-none">

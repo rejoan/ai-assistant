@@ -19,7 +19,7 @@ $vectors = $openai->list_vectors();
   <div class="table-responsive">
     <table class="table table-bordered table-striped table-hover">
       <thead>
-        <tr>
+        <tr class="text-center">
           <th scope="col">SR</th>
           <th scope="col">VectorID</th>
           <th scope="col">Name</th>
@@ -39,7 +39,7 @@ $vectors = $openai->list_vectors();
               <td><?php echo $vector['name']; ?></td>
               <td><?php echo $vector['file_counts']['total']; ?></td>
               <td><?php echo date('d, M Y h:i A', $vector['created_at']); ?></td>
-              <td><a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="../fops/vector-stores.php?action=delete&id=<?php echo $vector['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <td><a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="../fops/vector-stores.php?action=delete&id=<?php echo $vector['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>
 <?php endif; ?>
