@@ -21,6 +21,7 @@ $assistants = $openai->list_assistants();
     <table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
+          <th scope="col">SR</th>
           <th scope="col">AssistantID</th>
           <th scope="col">Name</th>
           <th scope="col">Created</th>
@@ -30,10 +31,11 @@ $assistants = $openai->list_assistants();
         </tr>
       </thead>
       <tbody>
-        <?php foreach ($assistants as $assistant):
+        <?php foreach ($assistants as $k => $assistant):
           ?>
           <tr>
-            <th scope="row"><?php echo $assistant['id']; ?></th>
+            <td scope="row"><?php echo $k+1; ?></td>
+            <td scope="row"><?php echo $assistant['id']; ?></td>
             <td><?php echo $assistant['name']; ?></td>
             <td><?php echo date('d, M Y h:i A', $assistant['created_at']); ?></td>
             <td><?php echo implode(',',array_column($assistant['tools'],'type')); ?></td>

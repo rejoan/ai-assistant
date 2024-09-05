@@ -20,6 +20,7 @@ $vectors = $openai->list_vectors();
     <table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
+          <th scope="col">SR</th>
           <th scope="col">VectorID</th>
           <th scope="col">Name</th>
           <th scope="col">Total file</th>
@@ -30,10 +31,11 @@ $vectors = $openai->list_vectors();
       <tbody>
         <?php if (isset($vectors['data'])): ?>
           <?php
-          foreach ($vectors['data'] as $vector):
+          foreach ($vectors['data'] as $k => $vector):
             ?>
             <tr>
-              <th scope="row"><?php echo $vector['id']; ?></th>
+              <td scope="row"><?php echo $k+1; ?></td>
+              <td scope="row"><?php echo $vector['id']; ?></td>
               <td><?php echo $vector['name']; ?></td>
               <td><?php echo $vector['file_counts']['total']; ?></td>
               <td><?php echo date('d, M Y h:i A', $vector['created_at']); ?></td>

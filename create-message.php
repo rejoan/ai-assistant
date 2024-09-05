@@ -45,12 +45,13 @@ if (isset($_POST['submit'])) {
     }
   }
 }
-$mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text']:$message;
+$mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text']
+          : $message;
 ?>
 <div class="col-12 mx-auto">
   <?php if (!empty($_SESSION['response']['msg'])): ?>
     <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
-  <?php endif; ?>
+<?php endif; ?>
   <div class="card">
     <h5 class="card-header"><?php echo $button_text; ?> Message</h5>
     <div class="card-body">
@@ -58,8 +59,7 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
         <div class="mb-3 row">
           <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
           <div class="col-sm-10">
-            <textarea class="form-control shadow-none" name="content"><?php
-              echo text_val('content', $mcontent);?></textarea>
+            <textarea class="form-control shadow-none" name="content"><?php echo text_val('content', $mcontent); ?></textarea>
 
             <?php if (!empty($_SESSION['validation']['content'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
@@ -76,11 +76,9 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
           <div class="col-sm-10">
             <select class="form-select shadow-none select2" name="thread_id">
               <option></option>
-              <?php if (isset($tempArray['threads'])): ?>
-                <?php foreach ($tempArray['threads'] as $thread): ?>
-                  <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $message); ?>><?php echo $thread['id']; ?></option>
-                        <?php endforeach; ?>
-                      <?php endif; ?>
+              <?php foreach ($tempArray as $thread): ?>
+                <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $message); ?>><?php echo $thread['id']; ?></option>
+              <?php endforeach; ?>
             </select>
             <?php if (!empty($_SESSION['validation']['thread'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>

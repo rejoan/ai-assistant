@@ -72,11 +72,9 @@ $assistants = $openai->list_assistants();
           <div class="col-sm-10">
             <select class="form-select shadow-none select2 select2-thread" name="thread_id">
               <option></option>
-              <?php if (isset($tempArray['threads'])): ?>
-                <?php foreach ($tempArray['threads'] as $thread): ?>
+                <?php foreach ($tempArray as $thread): ?>
                   <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $theRun); ?>><?php echo $thread['id']; ?></option>
                 <?php endforeach; ?>
-              <?php endif; ?>
             </select>
 
             <?php if (!empty($_SESSION['validation']['thread'])): ?>

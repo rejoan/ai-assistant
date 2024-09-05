@@ -28,6 +28,7 @@ if (isset($_GET['action'])) {
     <table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
+          <th scope="col">SR</th>
           <th scope="col" style="width: 20%">ThreadID</th>
           <th scope="col">Created</th>
           <th scope="col" style="width: 40%">Resources</th>
@@ -35,8 +36,9 @@ if (isset($_GET['action'])) {
         </tr>
       </thead>
       <tbody>
-        <?php foreach ($tempArray as $thread): ?>
+        <?php foreach ($tempArray as $k => $thread): ?>
           <tr>
+            <td><?php echo $k+1; ?></td>
             <td><?php echo $thread['id']; ?></td>
             <td style="font-size:10px;"><?php echo date('d M y h:i A', $thread['created_at']); ?></td>
             <td>

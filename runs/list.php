@@ -22,6 +22,7 @@ $runs = $openai->list_runs($tid);
     <table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
+          <th scope="col">SR</th>
           <th scope="col">RunID</th>
           <th scope="col">AssistantID</th>
           <th scope="col">Status</th>
@@ -32,10 +33,11 @@ $runs = $openai->list_runs($tid);
       <tbody>
         <?php if (isset($runs['data'])): ?>
           <?php
-          foreach ($runs['data'] as $run):
+          foreach ($runs['data'] as $k => $run):
             ?>
             <tr>
-              <th scope="row"><?php echo $run['id']; ?></th>
+              <td scope="row"><?php echo $k+1; ?></td>
+              <td scope="row"><?php echo $run['id']; ?></td>
               <td><?php echo $run['assistant_id']; ?></td>
               <td><?php echo $run['status']; ?></td>
               <td><?php echo date('d, M Y h:i A', $run['created_at']); ?></td>

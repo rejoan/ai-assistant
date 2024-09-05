@@ -110,7 +110,7 @@ if (isset($_POST['submit'])) {
 <script>
   $(document).ready(function () {
     $('.select2').select2({
-      placeholder: 'Please choose a thread',
+      placeholder: 'Please choose',
       allowClear: true
     });
 <?php if (isset($_POST['submit'])): ?>

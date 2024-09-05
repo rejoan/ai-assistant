@@ -20,7 +20,7 @@ $files = $openai->list_files();
     <table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
-          <th scope="col">FileID</th>
+          <th scope="col">SR</th>
           <th scope="col">Purpose</th>
           <th scope="col">Filename</th>
           <th scope="col">Created</th>
@@ -30,14 +30,15 @@ $files = $openai->list_files();
       <tbody>
         <?php if (isset($files['data'])): ?>
           <?php
-          foreach ($files['data'] as $file):
+          foreach ($files['data'] as $k => $file):
             $name = explode('/', $file['filename']);
             ?>
             <tr>
-              <th scope="row"><?php echo $file['id']; ?></th>
+              <td scope="row"><?php echo $k+1; ?></td>
+              <td scope="row"><?php echo $file['id']; ?></td>
               <td><?php echo $file['purpose']; ?></td>
               <td><?php echo end($name); ?></td>
-              <td><?php echo date('d, M Y h:i A', $file['created_at']); ?></td>
+              <td><?php echo date('d M y h:i A', $file['created_at']); ?></td>
               <td><a class="text-danger" onclick="return confirm('Are you sure you want to delete?');" href="../fops/files.php?action=delete&id=<?php echo $file['id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
             </tr>
           <?php endforeach; ?>

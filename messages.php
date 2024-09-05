@@ -24,6 +24,7 @@ if (isset($_GET['action'])) {
     <table class="table table-bordered table-striped table-hover">
       <thead>
         <tr>
+          <th scope="col">SR</th>
           <th scope="col">MessageID</th>
           <th scope="col">Message</th>
           <th scope="col">Created</th>
@@ -32,10 +33,11 @@ if (isset($_GET['action'])) {
       </thead>
       <tbody>
         <?php if (isset($messages['data'])): ?>
-          <?php foreach ($messages['data'] as $message):
+          <?php foreach ($messages['data'] as $k => $message):
             ?>
             <tr>
-              <th scope="row"><?php echo $message['id']; ?></th>
+              <td scope="row"><?php echo $k+1; ?></td>
+              <td scope="row"><?php echo $message['id']; ?></td>
               <td><?php
                 foreach ($message['content'] as $c) {
                   echo $c['type'] . ': ' . $c['text']['value'] . '<br/>';
