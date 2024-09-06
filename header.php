@@ -97,3 +97,7 @@ $tempArray = get_threads();
 
       <main>
         <div class="row mb-3">
+          <div class="col-10 mx-auto">
+            <?php if (!empty($_SESSION['response']['msg'])): ?>
+              <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
+            <?php endif; ?>

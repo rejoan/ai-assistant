@@ -28,54 +28,50 @@ if (isset($_POST['submit'])) {
   }
 }
 ?>
-<div class="col-12 mx-auto">
-  <?php if (!empty($_SESSION['response']['msg'])): ?>
-    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
-  <?php endif; ?>
-  <div class="card">
-    <h5 class="card-header"><?php echo $button_text; ?> Vector Store</h5>
-    <div class="card-body">
-      <form action="" method="POST" enctype="multipart/form-data">
-        <div class="mb-3 row">
-          <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-uploaded_file" name="uploaded_file[]" multiple="multiple">
-              <option></option>
-              <?php if (isset($files['data'])):
-                foreach ($files['data'] as $file):
-                $upFileName = explode('/',$file['filename']);
-                  ?>
-                  <option value="<?php echo $file['id']; ?>"><?php echo end($upFileName); ?></option>
-                <?php endforeach; ?>
+<div class="card">
+  <h5 class="card-header"><?php echo $button_text; ?> Vector Store</h5>
+  <div class="card-body">
+    <form action="" method="POST" enctype="multipart/form-data">
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2 select2-uploaded_file" name="uploaded_file[]" multiple="multiple">
+            <option></option>
+            <?php
+            if (isset($files['data'])):
+              foreach ($files['data'] as $file):
+                $upFileName = explode('/', $file['filename']);
+                ?>
+                <option value="<?php echo $file['id']; ?>"><?php echo end($upFileName); ?></option>
+              <?php endforeach; ?>
 <?php endif; ?>
 
-            </select>
+          </select>
 
-            <?php if (!empty($_SESSION['validation']['uploaded_file'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['uploaded_file']; ?></div>
+          <?php if (!empty($_SESSION['validation']['uploaded_file'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['uploaded_file']; ?></div>
 <?php endif; ?>
-          </div>
         </div>
+      </div>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Vector Name</label>
-          <div class="col-sm-10">
-            <input type="text" class="form-control shadow-none" name="vs_name" value="<?php
-                   echo isset($vstore) ? $vstore['name'] : '';
-                   ?>">
-            <?php if (!empty($_SESSION['validation']['vs_name'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['vs_name']; ?></div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Vector Name</label>
+        <div class="col-sm-10">
+          <input type="text" class="form-control shadow-none" name="vs_name" value="<?php
+                 echo isset($vstore) ? $vstore['name'] : '';
+                 ?>">
+          <?php if (!empty($_SESSION['validation']['vs_name'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['vs_name']; ?></div>
 <?php endif; ?>
-          </div>
         </div>
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label"></label>
-          <div class="col-sm-10">
-            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
-          </div>
+      </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+          <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   </div>
 </div>
 <script>

@@ -3,10 +3,6 @@ include('header.php');
 $button_text = 'Create';
 $thread = [];
 $_SESSION['validation'] = [];
-$file_list = $openai->list_files();
-$files = $file_list['data'];
-$vector_list = $openai->list_vectors();
-$vectors = $vector_list['data'];
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'modify') {
     $button_text = 'Update';
@@ -14,9 +10,11 @@ if (isset($_GET['action'])) {
     $thread = $openai->get_thread($tid);
   }
 }
-$tool_resources = isset($thread['tool_resources']) ? $thread['tool_resources']:[];
-$code_interpreter = isset($thread['tool_resources']['code_interpreter']) ? $thread['tool_resources']['code_interpreter']:[];
-$file_search = isset($thread['tool_resources']['file_search'])?$thread['tool_resources']['file_search']:[];
+$tool_resources = isset($thread['tool_resources']) ? $thread['tool_resources'] : [];
+$code_interpreter = isset($thread['tool_resources']['code_interpreter']) ? $thread['tool_resources']['code_interpreter']
+          : [];
+$file_search = isset($thread['tool_resources']['file_search']) ? $thread['tool_resources']['file_search']
+          : [];
 if (isset($_POST['submit'])) {
   if (strpos($_SERVER['HTTP_REFERER'], 'modify') == false) {//if create
     $role_str = trim($_POST['role']);
@@ -39,8 +37,10 @@ if (isset($_POST['submit'])) {
   if (isset($_POST['vector_store_ids'])) {
     $vector_store_ids = $_POST['vector_store_ids'];
   }
-
-  $tools = $_POST['tools'];
+  $tools = [];
+  if (isset($_POST['tools'])) {
+    $tools = $_POST['tools'];
+  }
   if (array_search('file_search', $tools) !== false) {
     if (empty($vector_store_ids)) {
       $_SESSION['validation']['file_search'] = 'Vector ID choose mandatory for File Search';
@@ -84,102 +84,103 @@ if (isset($_POST['submit'])) {
     }
   }
 }
+$file_list = $openai->list_files();
+$files = $file_list['data'];
+$vector_list = $openai->list_vectors();
+$vectors = $vector_list['data'];
 ?>
-<div class="col-12 mx-auto">
-  <?php if (!empty($_SESSION['response']['msg'])): ?>
-    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
+
+<div class="card">
+  <h5 class="card-header"><?php echo $button_text; ?> Thread</h5>
+  <div class="card-body">
+    <form action="" method="POST">
+<?php if ($button_text == 'Create'): ?>
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Role</label>
+          <div class="col-sm-10">
+            <select class="form-select shadow-none select2" name="role">
+              <option></option>
+              <option value="user">User</option>
+              <option value="assistant">Assistant</option>
+            </select>
+            <?php if (!empty($_SESSION['validation']['role'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['role']; ?></div>
+            <?php else: ?>
+              <div class="form-text">Provide role for your thread message</div>
   <?php endif; ?>
-  <div class="card">
-    <h5 class="card-header"><?php echo $button_text; ?> Thread</h5>
-    <div class="card-body">
-      <form action="" method="POST">
-        <?php if ($button_text == 'Create'): ?>
-          <div class="mb-3 row">
-            <label class="col-sm-2 col-form-label">Role</label>
-            <div class="col-sm-10">
-              <select class="form-select shadow-none select2" name="role">
-                <option></option>
-                <option value="user">User</option>
-                <option value="assistant">Assistant</option>
-              </select>
-              <?php if (!empty($_SESSION['validation']['role'])): ?>
-                <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['role']; ?></div>
-              <?php else: ?>
-                <div class="form-text">Provide role for your thread message</div>
-              <?php endif; ?>
-            </div>
           </div>
+        </div>
 
-          <div class="mb-3 row">
-            <label class="col-sm-2 col-form-label">Content</label>
-            <div class="col-sm-10">
-              <textarea class="form-control shadow-none" name="content"></textarea>
-              <?php if (!empty($_SESSION['validation']['content'])): ?>
-                <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
-              <?php endif; ?>
-            </div>
-          </div>
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Content</label>
+          <div class="col-sm-10">
+            <textarea class="form-control shadow-none" name="content"></textarea>
+            <?php if (!empty($_SESSION['validation']['content'])): ?>
+              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
         <?php endif; ?>
-
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Tool Resources</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none tool-resources" name="tools[]" multiple="multiple">
-              <option></option>
-              <option value="code_interpreter" <?php echo select_val('tools', 'code_interpreter', $tool_resources, true); ?>>Code Interpreter</option>
-              <option value="file_search" <?php echo select_val('tools', 'file_search', $tool_resources, true); ?>>File Search</option>
-            </select>
-            <div class="form-text">Provide role for your thread message</div>
           </div>
         </div>
+<?php endif; ?>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Files</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none file-ids" name="file_ids[]" multiple="multiple">
-              <option></option>
-                <?php
-                foreach ($files as $file):
-                $fileN = explode('/', $file['filename']); 
-                ?>
-                  <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_ids', $file['id'], $code_interpreter); ?>><?php echo end($fileN); ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?php if (!empty($_SESSION['validation']['code_interpreter'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['code_interpreter']; ?></div>
-            <?php else: ?>
-              <div class="form-text">Files required for <strong>Code Interpreter</strong></div>
-            <?php endif; ?>
-          </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Tool Resources</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none tool-resources" name="tools[]" multiple="multiple">
+            <option></option>
+            <option value="code_interpreter" <?php echo select_val('tools', 'code_interpreter', $tool_resources, true); ?>>Code Interpreter</option>
+            <option value="file_search" <?php echo select_val('tools', 'file_search', $tool_resources, true); ?>>File Search</option>
+          </select>
+          <div class="form-text">Provide role for your thread message</div>
         </div>
+      </div>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Vectors</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none vector-ids" name="vector_store_ids">
-              <option></option>
-                <?php  foreach ($vectors as $vector): ?>
-                  <option value="<?php echo $vector['id']; ?>" <?php echo select_val('vector_store_ids', $vector['id'], $file_search); ?>><?php echo $vector['name']; ?></option>
-                <?php endforeach; ?>
-            </select>
-            <?php if (!empty($_SESSION['validation']['file_search'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['file_search']; ?></div>
-            <?php else: ?>
-              <div class="form-text">Vectors required for <strong>File Search</strong></div>
-            <?php endif; ?>
-          </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Files</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none file-ids" name="file_ids[]" multiple="multiple">
+            <option></option>
+            <?php
+            foreach ($files as $file):
+              $fileN = explode('/', $file['filename']);
+              ?>
+              <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_ids', $file['id'], $code_interpreter); ?>><?php echo end($fileN); ?></option>
+          <?php endforeach; ?>
+          </select>
+          <?php if (!empty($_SESSION['validation']['code_interpreter'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['code_interpreter']; ?></div>
+          <?php else: ?>
+            <div class="form-text">Files required for <strong>Code Interpreter</strong></div>
+<?php endif; ?>
         </div>
+      </div>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label"></label>
-          <div class="col-sm-10">
-            <input name="id" type="hidden" value="<?php echo text_val('id', $thread);?>">
-            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
-          </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Vectors</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none vector-ids" name="vector_store_ids">
+            <option></option>
+            <?php foreach ($vectors as $vector): ?>
+              <option value="<?php echo $vector['id']; ?>" <?php echo select_val('vector_store_ids', $vector['id'], $file_search); ?>><?php echo $vector['name']; ?></option>
+          <?php endforeach; ?>
+          </select>
+          <?php if (!empty($_SESSION['validation']['file_search'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['file_search']; ?></div>
+          <?php else: ?>
+            <div class="form-text">Vectors required for <strong>File Search</strong></div>
+<?php endif; ?>
         </div>
-      </form>
-    </div>
+      </div>
+
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+          <input name="id" type="hidden" value="<?php echo text_val('id', $thread); ?>">
+          <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
+        </div>
+      </div>
+    </form>
   </div>
+</div>
 </div>
 <script>
   $(document).ready(function () {
@@ -191,7 +192,8 @@ if (isset($_POST['submit'])) {
       placeholder: 'Please choose vectors',
       allowClear: true,
       disabled: <?php echo select_val('tools', 'file_search', $tool_resources, true)
-== 'selected="selected"' ? 'false' : 'true';?>
+== 'selected="selected"' ? 'false' : 'true';
+?>
     });
     $('.tool-resources').select2({
       placeholder: 'Please choose tool resource',
@@ -238,7 +240,8 @@ if (isset($_POST['submit'])) {
       placeholder: 'Please choose file',
       allowClear: true,
       disabled: <?php echo select_val('tools', 'code_interpreter', $tool_resources, true)
-== 'selected="selected"' ? 'false' : 'true';?>
+== 'selected="selected"' ? 'false' : 'true';
+?>
     });
 
   });

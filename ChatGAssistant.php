@@ -194,7 +194,7 @@ class ChatGAssistant {
     $runs = $this->list_runs($thread_id);
 
     if (count($runs) > 0) {
-      $last_run = $runs[0];
+      $last_run = $runs['data'][0];
 
       if ($last_run['status'] == 'requires_action') {
         $this->has_tool_calls = true;

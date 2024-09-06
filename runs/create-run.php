@@ -35,10 +35,10 @@ if (isset($_POST['submit'])) {
       $msg_id = $_POST['additional_messages'];
       $message = $openai->get_message($thread, $msg_id);
       $role = $content = '';
-      if(isset($message['role'])){
+      if (isset($message['role'])) {
         $role = $message['role'];
       }
-      if(isset($message['content'][0])){
+      if (isset($message['content'][0])) {
         $content = $message['content'][0]['text']['value'];
       }
       $data = $openai->create_run(
@@ -59,78 +59,73 @@ if (isset($_POST['submit'])) {
 }
 $assistants = $openai->list_assistants();
 ?>
-<div class="col-12 mx-auto">
-  <?php if (!empty($_SESSION['response']['msg'])): ?>
-    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
-  <?php endif; ?>
-  <div class="card">
-    <h5 class="card-header"><?php echo $button_text; ?> Run</h5>
-    <div class="card-body">
-      <form action="" method="POST">
-        <div class="mb-3 row">
-          <label for="AssistantName" class="col-sm-2 col-form-label">Thread</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-thread" name="thread_id">
-              <option></option>
-                <?php foreach ($tempArray as $thread): ?>
-                  <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $theRun); ?>><?php echo $thread['id']; ?></option>
-                <?php endforeach; ?>
-            </select>
+<div class="card">
+  <h5 class="card-header"><?php echo $button_text; ?> Run</h5>
+  <div class="card-body">
+    <form action="" method="POST">
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Thread</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2 select2-thread" name="thread_id">
+            <option></option>
+            <?php foreach ($tempArray as $thread): ?>
+              <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $theRun); ?>><?php echo $thread['id']; ?></option>
+            <?php endforeach; ?>
+          </select>
 
-            <?php if (!empty($_SESSION['validation']['thread'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
-            <?php endif; ?>
+          <?php if (!empty($_SESSION['validation']['thread'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Assistants</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2 select2-assistant" name="assistant_id">
+            <option></option>
+            <?php foreach ($assistants as $assistant): ?>
+              <option value="<?php echo $assistant['id']; ?>" <?php echo select_val('assistant_id', $assistant['id'], $theRun); ?>><?php echo $assistant['name']; ?></option>
+            <?php endforeach; ?>
+          </select>
+          <?php if (!empty($_SESSION['validation']['assistant'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['assistant']; ?></div>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Additional Messages</label>
+        <div class="col-sm-10">
+          <select id="additional_messages" class="form-select shadow-none" name="additional_messages">
+          </select>
+        </div>
+      </div>
+
+
+      <?php if (isset($theRun['status'])): ?>
+        <div class="mb-3 row">
+          <label class="col-sm-2 col-form-label">Info</label>
+          <div class="col-sm-10">
+            <p>Status: <?php echo $theRun['status']; ?></p>
+            <p>Error: <?php
+              echo (!empty($theRun['last_error'])) ? $theRun['last_error']['code'] . '=' . $theRun['last_error']['message']
+                        : '';
+              ?></p>
           </div>
         </div>
+      <?php endif; ?>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Assistants</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-assistant" name="assistant_id">
-              <option></option>
-              <?php foreach ($assistants as $assistant): ?>
-                <option value="<?php echo $assistant['id']; ?>" <?php echo select_val('assistant_id', $assistant['id'], $theRun); ?>><?php echo $assistant['name']; ?></option>
-              <?php endforeach; ?>
-            </select>
-            <?php if (!empty($_SESSION['validation']['assistant'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['assistant']; ?></div>
-            <?php endif; ?>
-          </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+          <input name="id" type="hidden" value="<?php
+          echo text_val('id', $theRun);
+          ?>">
+          <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
         </div>
-
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Additional Messages</label>
-          <div class="col-sm-10">
-            <select id="additional_messages" class="form-select shadow-none" name="additional_messages">
-            </select>
-          </div>
-        </div>
-
-
-        <?php if (isset($theRun['status'])): ?>
-          <div class="mb-3 row">
-            <label class="col-sm-2 col-form-label">Info</label>
-            <div class="col-sm-10">
-              <p>Status: <?php echo $theRun['status']; ?></p>
-              <p>Error: <?php
-                echo (!empty($theRun['last_error'])) ? $theRun['last_error']['code'] . '=' . $theRun['last_error']['message']
-                          : '';
-                ?></p>
-            </div>
-          </div>
-        <?php endif; ?>
-
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label"></label>
-          <div class="col-sm-10">
-            <input name="id" type="hidden" value="<?php
-            echo text_val('id', $theRun);
-            ?>">
-            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
-          </div>
-        </div>
-      </form>
-    </div>
+      </div>
+    </form>
   </div>
 </div>
 <script>
@@ -159,7 +154,7 @@ $assistants = $openai->list_assistants();
         },
         beforeSend: function () {
           $('#additional_messages').select2({
-            disabled:true,
+            disabled: true,
             placeholder: 'Loading options...'
           });
         },

@@ -12,7 +12,7 @@ if (isset($_POST['submit'])) {
   $file_name = '../docs/' . $doc;
 
   if (!isset($_POST['duplicate'])) {
-    
+
     $fileList = $openai->list_files();
     if (isset($fileList['data'])) {
       if (array_search($file_name, array_column($fileList['data'], 'filename')) !== false) {
@@ -45,67 +45,62 @@ if (isset($_POST['submit'])) {
   }
 }
 ?>
-<div class="col-12 mx-auto">
-  <?php if (!empty($_SESSION['response']['msg'])): ?>
-    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
-  <?php endif; ?>
-  <div class="card">
-    <h5 class="card-header"><?php echo $button_text; ?> File</h5>
-    <div class="card-body">
-      <form action="" method="POST" enctype="multipart/form-data">
-        <div class="mb-3 row">
-          <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-doc" name="doc">
-              <option></option>
-              <?php
-              foreach ($files as $k => $file):if ($file === '.' || $file === '..') {
-                  continue;
-                }
-                ?>
-                <option value="<?php echo $file; ?>"><?php echo $file; ?></option>
-              <?php endforeach; ?>
-            </select>
-            <div class="form-text">Above documents are available in <strong>/docs</strong> directory</div>
+<div class="card">
+  <h5 class="card-header"><?php echo $button_text; ?> File</h5>
+  <div class="card-body">
+    <form action="" method="POST" enctype="multipart/form-data">
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Document</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2 select2-doc" name="doc">
+            <option></option>
+            <?php
+            foreach ($files as $k => $file):if ($file === '.' || $file === '..') {
+                continue;
+              }
+              ?>
+              <option value="<?php echo $file; ?>"><?php echo $file; ?></option>
+            <?php endforeach; ?>
+          </select>
+          <div class="form-text">Above documents are available in <strong>/docs</strong> directory</div>
 
-            <?php if (!empty($_SESSION['validation']['doc'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['doc']; ?></div>
-            <?php endif; ?>
-          </div>
+          <?php if (!empty($_SESSION['validation']['doc'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['doc']; ?></div>
+          <?php endif; ?>
         </div>
-        <div class="mb-3 row">
-          <label for="AssistantName" class="col-sm-2 col-form-label">Duplicate</label>
-          <div class="col-sm-10">
-            <input name="duplicate" class="form-check-input shadow-none" type="checkbox" value="1" id="allowDuplicate">
-            <label class="form-check-label ms-2" for="allowDuplicate">
-              Allow same name duplicate file upload?
-            </label>
-          </div>
+      </div>
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Duplicate</label>
+        <div class="col-sm-10">
+          <input name="duplicate" class="form-check-input shadow-none" type="checkbox" value="1" id="allowDuplicate">
+          <label class="form-check-label ms-2" for="allowDuplicate">
+            Allow same name duplicate file upload?
+          </label>
         </div>
+      </div>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Purpose</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none select2 select2-purpose" name="purpose">
-              <option></option>
-              <option value="assistants">Assistants</option>
-              <option value="vision" disabled="disabled">Vision(to be added)</option>
-              <option value="batch" disabled="disabled">Batch(to be added)</option>
-              <option value="fine-tune" disabled="disabled">Fine Tune(to be added)</option>
-            </select>
-            <?php if (!empty($_SESSION['validation']['purpose'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>
-            <?php endif; ?>
-          </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Purpose</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2 select2-purpose" name="purpose">
+            <option></option>
+            <option value="assistants">Assistants</option>
+            <option value="vision" disabled="disabled">Vision(to be added)</option>
+            <option value="batch" disabled="disabled">Batch(to be added)</option>
+            <option value="fine-tune" disabled="disabled">Fine Tune(to be added)</option>
+          </select>
+          <?php if (!empty($_SESSION['validation']['purpose'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['purpose']; ?></div>
+          <?php endif; ?>
         </div>
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label"></label>
-          <div class="col-sm-10">
-            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
-          </div>
+      </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+          <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   </div>
 </div>
 <script>

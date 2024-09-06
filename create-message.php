@@ -48,54 +48,49 @@ if (isset($_POST['submit'])) {
 $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text']
           : $message;
 ?>
-<div class="col-12 mx-auto">
-  <?php if (!empty($_SESSION['response']['msg'])): ?>
-    <div class="alert alert-info"><?php echo $_SESSION['response']['msg']; ?></div>
-<?php endif; ?>
-  <div class="card">
-    <h5 class="card-header"><?php echo $button_text; ?> Message</h5>
-    <div class="card-body">
-      <form action="" method="POST">
-        <div class="mb-3 row">
-          <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
-          <div class="col-sm-10">
-            <textarea class="form-control shadow-none" name="content"><?php echo text_val('content', $mcontent); ?></textarea>
+<div class="card">
+  <h5 class="card-header"><?php echo $button_text; ?> Message</h5>
+  <div class="card-body">
+    <form action="" method="POST">
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
+        <div class="col-sm-10">
+          <textarea class="form-control shadow-none" name="content"><?php echo text_val('content', $mcontent); ?></textarea>
 
-            <?php if (!empty($_SESSION['validation']['content'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
-            <?php else: ?>
-              <div class="form-text">Provide content for your message</div>
-            <?php endif; ?>
-          </div>
-
+          <?php if (!empty($_SESSION['validation']['content'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
+          <?php else: ?>
+            <div class="form-text">Provide content for your message</div>
+          <?php endif; ?>
         </div>
 
+      </div>
 
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label">Threads</label>
-          <div class="col-sm-10">
-            <select class="form-select shadow-none select2" name="thread_id">
-              <option></option>
-              <?php foreach ($tempArray as $thread): ?>
-                <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $message); ?>><?php echo $thread['id']; ?></option>
-              <?php endforeach; ?>
-            </select>
-            <?php if (!empty($_SESSION['validation']['thread'])): ?>
-              <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
-            <?php endif; ?>
-          </div>
+
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label">Threads</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2" name="thread_id">
+            <option></option>
+            <?php foreach ($tempArray as $thread): ?>
+              <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $message); ?>><?php echo $thread['id']; ?></option>
+            <?php endforeach; ?>
+          </select>
+          <?php if (!empty($_SESSION['validation']['thread'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
+          <?php endif; ?>
         </div>
-        <div class="mb-3 row">
-          <label class="col-sm-2 col-form-label"></label>
-          <div class="col-sm-10">
-            <input name="id" type="hidden" value="<?php
-            echo text_val('id', $message);
-            ?>">
-            <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
-          </div>
+      </div>
+      <div class="mb-3 row">
+        <label class="col-sm-2 col-form-label"></label>
+        <div class="col-sm-10">
+          <input name="id" type="hidden" value="<?php
+          echo text_val('id', $message);
+          ?>">
+          <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
         </div>
-      </form>
-    </div>
+      </div>
+    </form>
   </div>
 </div>
 <script>
