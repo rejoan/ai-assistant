@@ -17,7 +17,7 @@ if (isset($_GET['action'])) {
 ?>
 <div class="row">
   <h3 class="col">Messages</h3>
-  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>/create-message.php?stid=<?php echo $_GET['tid']; ?>"><i class="bi bi-file-plus"></i> Add a Message</a></p>
+  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $_GET['tid']; ?>"><i class="bi bi-file-plus"></i> Add a Message</a></p>
 </div>
 <div class="table-responsive">
   <table class="table table-bordered table-striped table-hover">
@@ -45,7 +45,7 @@ if (isset($_GET['action'])) {
               }
               ?>
             </td>
-            <td style="word-break: break-all;width:20%;"><?php echo $message['assistant_id'] . '<br/>' . $message['role'] . '<br/>' . $message['run_id']; ?></td>
+            <td style="word-break: break-all;width:20%;"><?php echo empty($message['run_id']) ? 'Query':'Result'; ?></td>
             <td style="width:10%;"><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
             <td style="width:10%;"><a class="btn btn-sm btn-dark" href="./create-message.php?action=modify&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>

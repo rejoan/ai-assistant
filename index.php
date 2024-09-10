@@ -18,7 +18,7 @@
       </button>
     </h2>
     <div id="flush-collapse2" class="accordion-collapse collapse">
-      <div class="accordion-body">Before starting work please create an <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>create-assistant.php"><i class="bi bi-file-earmark-plus"></i> Assistant</a></div>
+      <div class="accordion-body">After creating assistant create a <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>create-thread.php"><i class="bi bi-file-earmark-plus"></i> Thread</a>. Once thread creation done, now you can see several option in <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>threads.php"><i class="bi bi-list"></i> Thread List</a></div>
     </div>
   </div>
   <div class="accordion-item border mb-3">
@@ -28,7 +28,7 @@
       </button>
     </h2>
     <div id="flush-collapse3" class="accordion-collapse collapse">
-      <div class="accordion-body">Once thread created, you will be able to run thread</div>
+      <div class="accordion-body">From a <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>threads.php"><i class="bi bi-list"></i> Thread List</a>, you will be able to run any thread</div>
     </div>
   </div>
   

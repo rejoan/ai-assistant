@@ -1,3 +1,8 @@
+<?php 
+if (!defined('SECURE_ACCESSPAGE')) {
+    die('taking info..');
+}
+?>
 </div>
 </div>
 </main>

@@ -21,6 +21,16 @@ if (isset($_POST['submit'])) {
     $_SESSION['validation']['thread'] = 'Thread required for message';
   }
   $thread = filter_var($thread_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
+  $attachments = [];
+  $file_id = trim($_POST['file_id']);
+  $tool_type = trim($_POST['tool_type']);
+  if (!empty($file_id)) {
+    if (empty($tool_type)) {
+      $_SESSION['validation']['tool_type'] = 'Tools type required if file selected';
+    }
+    
+  }
+  
 
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
@@ -28,16 +38,27 @@ if (isset($_POST['submit'])) {
       $response = $openai->modify_message(
               $thread,
               $msg_id,
-              $content
+              $content,
+              'user',
+              $attachments
       );
       $msg = 'modified';
     } else {
       $data = $openai->add_message(
               $thread,
-              $content
+              $content,
+              'user',
+              $file_id,
+              $tool_type
       );
       $msg = 'created';
     }
+    
+    if (isset($data['error'])) {
+        $_SESSION['response']['msg'] = $data['error']['message'];
+        echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
+        die;
+      }
     if (isset($data['id'])) {
       $_SESSION['response']['msg'] = 'Message ' . $msg . ' successfully, MessageID <strong>' . $data['id'] . '</strong>';
       echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
@@ -47,13 +68,14 @@ if (isset($_POST['submit'])) {
 }
 $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text']
           : $message;
+$files = $openai->list_files();
 ?>
 <div class="card">
   <h5 class="card-header"><?php echo $button_text; ?> Message</h5>
   <div class="card-body">
     <form action="" method="POST">
       <div class="mb-3 row">
-        <label for="AssistantName" class="col-sm-2 col-form-label">Message Content</label>
+        <label for="AssistantName" class="col-sm-2 col-form-label">Message Content*</label>
         <div class="col-sm-10">
           <textarea class="form-control shadow-none" name="content"><?php echo text_val('content', $mcontent); ?></textarea>
 
@@ -63,12 +85,10 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
             <div class="form-text">Provide content for your message</div>
           <?php endif; ?>
         </div>
-
       </div>
 
-
       <div class="mb-3 row">
-        <label class="col-sm-2 col-form-label">Threads</label>
+        <label class="col-sm-2 col-form-label">Threads*</label>
         <div class="col-sm-10">
           <select class="form-select shadow-none select2" name="thread_id">
             <option></option>
@@ -81,6 +101,42 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
           <?php endif; ?>
         </div>
       </div>
+
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Attach File</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2" name="file_id">
+            <option></option>
+            <?php
+            if (isset($files['data'])):
+              foreach ($files['data'] as $file):
+                $upFileName = explode('/', $file['filename']);
+                ?>
+                <option value="<?php echo $file['id']; ?>"><?php echo end($upFileName); ?></option>
+              <?php endforeach; ?>
+            <?php endif; ?>
+
+          </select>
+        </div>
+      </div>
+      <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Tools for Attachment</label>
+        <div class="col-sm-10">
+          <select class="form-select shadow-none select2" name="tool_type">
+            <option></option>
+            <option value="code_interpreter">Code Interpreter</option>
+            <option value="file_search">File Search</option>
+          </select>
+          <?php if (!empty($_SESSION['validation']['tool_type'])): ?>
+            <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool_type']; ?></div>
+          <?php endif; ?>
+        </div>
+      </div>
+
+      <div class="mb-3 row">
+        <p class="mb-1 text-danger">* Fields are mandatory.</p>
+      </div>
+
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label"></label>
         <div class="col-sm-10">
@@ -96,7 +152,7 @@ $mcontent = isset($message['content'][0]['text']) ? $message['content'][0]['text
 <script>
   $(document).ready(function () {
     $('.select2').select2({
-      placeholder: 'Please choose a thread',
+      placeholder: 'Please choose',
       allowClear: true
     });
 <?php if (isset($_GET['stid'])): ?>

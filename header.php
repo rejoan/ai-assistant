@@ -1,5 +1,6 @@
 <?php
 session_start();
+define('SECURE_ACCESSPAGE', true);
 require_once(__DIR__ . '/ChatGAssistant.php');
 require_once(__DIR__ . '/config.php');
 

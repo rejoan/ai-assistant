@@ -188,7 +188,7 @@ class ChatGAssistant {
    * @return bool
    * @throws \Exception
    */
-  public function add_message($thread_id, $content, $role = 'user') {
+  public function add_message($thread_id, $content, $role = 'user', $file_id = '',$tool_type = []) {
     // Check if any latest run requires_action
     // Before adding a new message to the thread
     $runs = $this->list_runs($thread_id);
@@ -205,15 +205,15 @@ class ChatGAssistant {
         $this->tool_call_id = null;
       }
     }
-
+    $params = array();
+    $params['role'] = $role;
+    $params['content'] = $content;
+    $a = '[{"file_id":'.$file_id.'","tools":[{"type":"'.$tool_type.'"}]}]';
+    $params['attachments'] = json_decode($a);
     $response = $this->send_post_request(
             "/threads/{$thread_id}/messages",
-            array(
-                'role' => $role,
-                'content' => $content
-            )
+            $params
     );
-
     return $response;
   }
 

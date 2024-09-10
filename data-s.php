@@ -1,4 +1,7 @@
 <?php
+if (!defined('SECURE_ACCESSPAGE')) {
+    die('no');
+}
 require_once(__DIR__ . '/ChatGAssistant.php');
 require_once(__DIR__ . '/config.php');
 
