@@ -97,7 +97,7 @@ $assistants = $openai->list_assistants();
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label">Additional Messages</label>
         <div class="col-sm-10">
-          <select id="additional_messages" class="form-select shadow-none" name="additional_messages">
+          <select id="additional_messages" class="form-select shadow-none " name="additional_messages">
           </select>
         </div>
       </div>
@@ -130,6 +130,7 @@ $assistants = $openai->list_assistants();
 </div>
 <script>
   $(document).ready(function () {
+
     $('.select2-thread').select2({
       placeholder: 'Please choose a thread',
       allowClear: true
@@ -178,12 +179,36 @@ $assistants = $openai->list_assistants();
             allowClear: true,
             disabled: false
           });
+          <?php 
+          if (isset($_GET['rmid'])):
+            $rmid = trim($_GET['rmid']);
+          ?>
+          $('#additional_messages').val('<?php echo $rmid; ?>').trigger('change');
+          <?php endif; ?>
         },
         error: function (xmlhttprequest, textstatus, message) {
 
         }
       });
     });
+    
+  <?php 
+  if (isset($_GET['rtid'])):
+  $rtid = trim($_GET['rtid']);
+  ?>
+    var data1 = {
+      "id": '<?php echo $rtid; ?>',
+      "text": '<?php echo $rtid; ?>'
+    };
+    $('.select2-thread').val('<?php echo $rtid; ?>').trigger('change');
+    $('.select2-thread').trigger({
+        type: 'select2:select',
+        params: {
+          data: data1
+        }
+    });
+<?php endif; ?>
+  
 <?php if (isset($_POST['submit'])): ?>
       $('.select2-thread').val('<?php echo $_POST['thread_id']; ?>').trigger('change');
       $('.select2-assistant').val('<?php echo $_POST['assistant_id']; ?>').trigger('change');

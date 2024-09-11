@@ -45,9 +45,13 @@ if (isset($_GET['action'])) {
               }
               ?>
             </td>
-            <td style="word-break: break-all;width:20%;"><?php echo empty($message['run_id']) ? 'Query':'Result'; ?></td>
+            <td style="word-break: break-all;width:10%;"><?php echo empty($message['run_id']) ? 'Query':'Result'; ?></td>
             <td style="width:10%;"><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
-            <td style="width:10%;"><a class="btn btn-sm btn-dark" href="./create-message.php?action=modify&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+            <td style="width:15%;">
+              <?php if(empty($message['run_id'])):?>
+              <a title="Make Run" class="btn btn-sm btn-dark" href="./runs/create-run.php?rtid=<?php echo $message['thread_id']; ?>&rmid=<?php echo $message['id'];?>"><i class="bi bi-bricks"></i></a>
+              <?php endif; ?>
+              <a class="btn btn-sm btn-dark" href="./create-message.php?action=modify&tid=<?php echo $message['thread_id']; ?>&id=<?php echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a> <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
         <?php endforeach; ?>
       <?php endif; ?>
