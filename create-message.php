@@ -10,6 +10,9 @@ if (isset($_GET['action'])) {
     $message = $openai->get_message($tid, $mid);
   }
 }
+$edit = isset($message['attachments'][0]) ? $message['attachments'][0] : '';
+$tools_type = isset($message['attachments'][0]['tools'][0]) ? $message['attachments'][0]['tools'][0] : '';
+
 if (isset($_POST['submit'])) {
   $content_str = trim($_POST['content']);
   if (empty($content_str)) {
@@ -35,12 +38,13 @@ if (isset($_POST['submit'])) {
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
       $msg_id = $_POST['id'];
-      $response = $openai->modify_message(
+      $data = $openai->modify_message(
               $thread,
               $msg_id,
               $content,
               'user',
-              $attachments
+              $file_id,
+              $tool_type
       );
       $msg = 'modified';
     } else {
@@ -112,7 +116,7 @@ $files = $openai->list_files();
               foreach ($files['data'] as $file):
                 $upFileName = explode('/', $file['filename']);
                 ?>
-                <option value="<?php echo $file['id']; ?>"><?php echo end($upFileName); ?></option>
+                <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_id', $file['id'], $edit); ?>><?php echo end($upFileName); ?></option>
               <?php endforeach; ?>
             <?php endif; ?>
 
@@ -124,8 +128,8 @@ $files = $openai->list_files();
         <div class="col-sm-10">
           <select class="form-select shadow-none select2" name="tool_type">
             <option></option>
-            <option value="code_interpreter">Code Interpreter</option>
-            <option value="file_search">File Search</option>
+            <option value="code_interpreter"  <?php echo select_val('type', 'code_interpreter', $tools_type); ?>>Code Interpreter</option>
+            <option value="file_search"  <?php echo select_val('type', 'file_search', $tools_type); ?>>File Search</option>
           </select>
           <?php if (!empty($_SESSION['validation']['tool_type'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool_type']; ?></div>

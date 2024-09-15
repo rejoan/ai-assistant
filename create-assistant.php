@@ -70,9 +70,9 @@ if (isset($_POST['submit'])) {
   <div class="card-body">
     <form action="" method="POST">
       <div class="mb-3 row">
-        <label for="AssistantName" class="col-sm-2 col-form-label">Assistant Name</label>
+        <label for="AssistantName" class="col-sm-2 col-form-label">Assistant Name*</label>
         <div class="col-sm-10">
-          <input type="text" class="form-control shadow-none" name="assistant_name" value="<?php
+          <input type="text" class="form-control shadow-none" name="assistant_name" placeholder="Ex: File Analyser" value="<?php
           echo isset($assistant) ? $assistant['name'] : '';
           ?>">
 
@@ -87,7 +87,7 @@ if (isset($_POST['submit'])) {
       <div class="mb-3 row">
         <label for="Instructions" class="col-sm-2 col-form-label">Instructions</label>
         <div class="col-sm-10">
-          <textarea class="form-control shadow-none" name="instructions"><?php
+          <textarea class="form-control shadow-none" name="instructions" placeholder="Ex: You are a personal math tutor."><?php
             echo isset($assistant) ? trim($assistant['instructions']) : '';
             ?></textarea>
 
@@ -99,7 +99,7 @@ if (isset($_POST['submit'])) {
         </div>
       </div>
       <div class="mb-3 row">
-        <label class="col-sm-2 col-form-label">Tool Type</label>
+        <label class="col-sm-2 col-form-label">Tool Type*</label>
         <div class="col-sm-10">
           <select class="form-select shadow-none select2" name="tool[]" multiple="multiple">
             <option></option>
@@ -111,10 +111,9 @@ if (isset($_POST['submit'])) {
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool']; ?></div>
           <?php endif; ?>
         </div>
-
       </div>
       <div class="mb-3 row">
-        <label class="col-sm-2 col-form-label">Model</label>
+        <label class="col-sm-2 col-form-label">Model*</label>
         <div class="col-sm-10">
           <select class="form-select shadow-none select2-model" name="gpt-model">
             <option></option>
@@ -126,6 +125,9 @@ if (isset($_POST['submit'])) {
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['model']; ?></div>
           <?php endif; ?>
         </div>
+      </div>
+      <div class="mb-3 row">
+        <p class="mb-1 text-danger">* Fields are mandatory.</p>
       </div>
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label"></label>

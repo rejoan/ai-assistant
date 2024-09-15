@@ -188,7 +188,8 @@ class ChatGAssistant {
    * @return bool
    * @throws \Exception
    */
-  public function add_message($thread_id, $content, $role = 'user', $file_id = '',$tool_type = []) {
+  public function add_message($thread_id, $content, $role = 'user', $file_id = '', $tool_type
+          = []) {
     // Check if any latest run requires_action
     // Before adding a new message to the thread
     $runs = $this->list_runs($thread_id);
@@ -208,8 +209,7 @@ class ChatGAssistant {
     $params = array();
     $params['role'] = $role;
     $params['content'] = $content;
-    $a = '[{"file_id":'.$file_id.'","tools":[{"type":"'.$tool_type.'"}]}]';
-    $params['attachments'] = json_decode($a);
+    $params['attachments'] = [['file_id' => $file_id, 'tools' => [['type' => $tool_type]]]];
     $response = $this->send_post_request(
             "/threads/{$thread_id}/messages",
             $params
@@ -218,21 +218,24 @@ class ChatGAssistant {
   }
 
   /**
-   * 
+   * modify content role etc not works, only metadata edit possible
    * @param type $thread_id
    * @param type $message_id
    * @param type $content
    * @param type $role
    * @return type
    */
-  public function modify_message($thread_id, $message_id, $content, $role = 'user') {
+  public function modify_message($thread_id, $message_id, $content, $role = "user", $file_id
+          = '', $tool_type = []) {
+
+    $params = array();
+    $params['role'] = $role;
+    $params['content'] = $content;
+    $params['attachments'] = [['file_id' => $file_id, 'tools' => [['type' => $tool_type]]]];
 
     $response = $this->send_post_request(
             '/threads/' . $thread_id . '/messages/' . $message_id,
-            array(
-                'role' => $role,
-                'content' => $content
-            )
+            $params
     );
 
     return $response;

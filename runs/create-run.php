@@ -60,7 +60,7 @@ if (isset($_POST['submit'])) {
 $assistants = $openai->list_assistants();
 ?>
 <div class="card">
-  <h5 class="card-header"><?php echo $button_text; ?> Run</h5>
+  <h5 class="card-header"><?php echo $button_text; ?></h5>
   <div class="card-body">
     <form action="" method="POST">
       <div class="mb-3 row">
