@@ -30,8 +30,8 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
   $excludedMsg = array_diff_key($duplicates,$commonMsgFinal);
   $filterMsg = array_diff_assoc($textArr,$excludedMsg);
   if(count($excludedMsg) > 0){//remove duplicate messages sometimes create when run thread
-    foreach($excludedMsg as $ex){
-      $openai->remove_message($tid,$ex);
+    foreach($excludedMsg as $mid => $txt){
+      $openai->remove_message($tid,$mid);
     }
   }
   $final_msg = [];

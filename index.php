@@ -53,7 +53,7 @@
       </button>
     </h2>
     <div id="flush-collapse5" class="accordion-collapse collapse">
-      <div class="accordion-body">Please put files into <b>docs</b> directory first then file will be available to upload into <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-file.php"><i class="bi bi-file-earmark-plus"></i> File</a> creation page</div>
+      <div class="accordion-body">Please put files into <b>docs</b> directory first then file will be available for upload in <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-file.php"><i class="bi bi-file-earmark-plus"></i> File</a> creation page</div>
     </div>
   </div>
   
