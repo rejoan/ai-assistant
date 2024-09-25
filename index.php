@@ -56,6 +56,21 @@
       <div class="accordion-body">Please put files into <b>docs</b> directory first then file will be available to upload into <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-file.php"><i class="bi bi-file-earmark-plus"></i> File</a> creation page</div>
     </div>
   </div>
+  
+  <div class="accordion-item border">
+    <h2 class="accordion-header">
+      <button class="accordion-button collapsed shadow-none" type="button" data-bs-toggle="collapse" data-bs-target="#flush-collapse6" aria-expanded="false" aria-controls="flush-collapse6">
+        How to get answer from a big file?
+      </button>
+    </h2>
+    <div id="flush-collapse6" class="accordion-collapse collapse">
+      <div class="accordion-body">
+        <p>1. Create a <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-file.php"><i class="bi bi-file-earmark-plus"></i> File</a> or <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-vs.php"><i class="bi bi-file-earmark-plus"></i> Vector Store</a> first.</p>
+        <p>2. Create a <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>create-thread.php"><i class="bi bi-file-earmark-plus"></i> Thread</a> using file/vector store created above.</p>
+        <p>3. Now <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>runs/create-run.php"><i class="bi bi-file-earmark-plus"></i> Run</a> the thread & check <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>messages.php"><i class="bi bi-card-list"></i> Message</a> list.</p>
+      </div>
+    </div>
+  </div>
 </div>
 <?php
 session_destroy();

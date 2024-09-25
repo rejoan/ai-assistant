@@ -25,19 +25,31 @@ if (isset($_GET['action'])) {
       <tr class="text-center">
         <th scope="col">SR</th>
         <th scope="col">MessageID</th>
+        <th scope="col">Question</th>
         <th scope="col">Message</th>
-        <th scope="col">Info</th>
         <th scope="col">Created</th>
         <th scope="col">Actions</th>
       </tr>
     </thead>
     <tbody>
-      <?php if (isset($messages['data'])): ?>
-        <?php foreach ($messages['data'] as $k => $message):
+      <?php if (isset($messages['data'])): 
+        $k = 1;foreach ($messages['data'] as $message):
+          if(empty($message['run_id'])){
+            continue;
+          }
           ?>
           <tr>
-            <td scope="row"><?php echo $k + 1; ?></td>
-            <td style="word-break: break-all;width:15%;"><?php echo $message['id']; ?></td>
+            <td scope="row"><?php echo $k; ?></td>
+            <td style="word-break: break-all;width:10%;"><?php echo $message['id']; ?></td>
+            <td style="word-break: break-all;width:15%;">
+              <?php
+              if(isset($tid)){
+                $theRun = $openai->get_run($tid, $message['run_id']);
+                $theMsg = (!empty($theRun['metadata']['query_msg'])) ? $openai->get_message($tid,$theRun['metadata']['query_msg']):'';
+                echo isset($theMsg['content'][0]['text']) ? $theMsg['content'][0]['text']['value'] : '';
+              }
+              ?>
+            </td>
             <td>
               <?php
               foreach ($message['content'] as $c) {
@@ -45,15 +57,14 @@ if (isset($_GET['action'])) {
               }
               ?>
             </td>
-            <td style="word-break: break-all;width:10%;"><?php echo empty($message['run_id']) ? 'Query':'Result'; ?></td>
             <td style="width:10%;"><?php echo date('d, M Y h:i A', $message['created_at']); ?></td>
-            <td style="width:15%;">
+            <td style="width:10%;">
               <?php if(empty($message['run_id'])):?>
               <a title="Make Run" class="btn btn-sm btn-dark" href="./runs/create-run.php?rtid=<?php echo $message['thread_id']; ?>&rmid=<?php echo $message['id'];?>"><i class="bi bi-bricks"></i></a>
               <?php endif; ?>
               <!--<a class="btn btn-sm btn-dark" href="./create-message.php?action=modify&tid=<?php //echo $message['thread_id']; ?>&id=<?php //echo $message['id']; ?>"><i class="bi bi-pencil-fill"></i></a>--> <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
-        <?php endforeach; ?>
+        <?php $k++; endforeach; ?>
       <?php endif; ?>
     </tbody>
   </table>

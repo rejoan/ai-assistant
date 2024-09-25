@@ -469,21 +469,23 @@ class ChatGAssistant {
   }
 
   /**
-   * 
-   * @param type $thread_id
-   * @param type $assistant_id
-   * @return type
+   * create a run for thread with additional message option
+   * @param string $thread_id
+   * @param string $assistant_id
+   * @param array $meta
+   * @return array
    * @throws \Exception
    */
-  public function create_run($thread_id, $assistant_id, $role, $content) {
+  public function create_run($thread_id, $assistant_id, $role, $content, $meta = []) {
     $params['assistant_id'] = $assistant_id;
     $additional_messages = [];
-    if (!empty($role)) {
+    if (!empty($role)) {//send role & content from script to include an additional msg
       $additional_messages[] = [
           'role' => $role,
           'content' => $content
       ];
       $params['additional_messages'] = $additional_messages;
+      $params['metadata'] = $meta;
     }
     $response = $this->send_post_request('/threads/' . $thread_id . '/runs',
             $params

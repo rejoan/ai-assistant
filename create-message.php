@@ -31,10 +31,8 @@ if (isset($_POST['submit'])) {
     if (empty($tool_type)) {
       $_SESSION['validation']['tool_type'] = 'Tools type required if file selected';
     }
-    
   }
   
-
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
       $msg_id = $_POST['id'];

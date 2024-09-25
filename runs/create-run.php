@@ -35,17 +35,22 @@ if (isset($_POST['submit'])) {
       $msg_id = $_POST['additional_messages'];
       $message = $openai->get_message($thread, $msg_id);
       $role = $content = '';
-      if (isset($message['role'])) {
-        $role = $message['role'];
-      }
-      if (isset($message['content'][0])) {
-        $content = $message['content'][0]['text']['value'];
+      $meta = [];
+      if (!empty($msg_id)) {
+        if (isset($message['role'])) {
+          $role = $message['role'];
+        }
+        if (isset($message['content'][0])) {
+          $content = $message['content'][0]['text']['value'];
+        }
+        $meta = ['query_msg' => $msg_id];
       }
       $data = $openai->create_run(
               $thread,
               $assistant,
               $role,
-              $content
+              $content,
+              $meta
       );
       $msg = 'created';
     }
@@ -162,15 +167,9 @@ $assistants = $openai->list_assistants();
         success: function (response) {
           $('#additional_messages').val(null).empty().select2('destroy');
           var option = [];
-          var result = response.data;
-          for (var i = 0; i < result.length; i++) {
-            if (result[i].role === 'user') {
-              var fulltext = '';
-              if (result[i].content[0] !== 'undefined') {
-                fulltext = result[i].content[0].text.value;
-              }
-              option.push({id: result[i].id, text: fulltext.substring(0, 50)});
-            }
+          for (var i = 0; i < Object.keys(response).length; i++) {
+            var fulltext = response[i].text;
+            option.push({id: response[i].id, text: fulltext.substring(0, 100)+' ...'});
           }
           option.unshift({id: '', text: ''});
           $('#additional_messages').select2({
@@ -179,36 +178,36 @@ $assistants = $openai->list_assistants();
             allowClear: true,
             disabled: false
           });
-          <?php 
-          if (isset($_GET['rmid'])):
-            $rmid = trim($_GET['rmid']);
-          ?>
-          $('#additional_messages').val('<?php echo $rmid; ?>').trigger('change');
-          <?php endif; ?>
+<?php
+if (isset($_GET['rmid'])):
+  $rmid = trim($_GET['rmid']);
+  ?>
+            $('#additional_messages').val('<?php echo $rmid; ?>').trigger('change');
+<?php endif; ?>
         },
         error: function (xmlhttprequest, textstatus, message) {
 
         }
       });
     });
-    
-  <?php 
-  if (isset($_GET['rtid'])):
+
+<?php
+if (isset($_GET['rtid'])):
   $rtid = trim($_GET['rtid']);
   ?>
-    var data1 = {
-      "id": '<?php echo $rtid; ?>',
-      "text": '<?php echo $rtid; ?>'
-    };
-    $('.select2-thread').val('<?php echo $rtid; ?>').trigger('change');
-    $('.select2-thread').trigger({
+      var data1 = {
+        "id": '<?php echo $rtid; ?>',
+        "text": '<?php echo $rtid; ?>'
+      };
+      $('.select2-thread').val('<?php echo $rtid; ?>').trigger('change');
+      $('.select2-thread').trigger({
         type: 'select2:select',
         params: {
           data: data1
         }
-    });
+      });
 <?php endif; ?>
-  
+
 <?php if (isset($_POST['submit'])): ?>
       $('.select2-thread').val('<?php echo $_POST['thread_id']; ?>').trigger('change');
       $('.select2-assistant').val('<?php echo $_POST['assistant_id']; ?>').trigger('change');
