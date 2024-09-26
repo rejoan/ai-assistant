@@ -86,6 +86,14 @@ $tempArray = get_threads();
                       <li><a class="dropdown-item" href="<?php echo APP_URL; ?>fops/create-vs.php">Create</a></li>
                     </ul>
                   </li>
+                  
+                  <li class="nav-item dropdown">
+                    <a class="nav-link dropdown-toggle" href="#" data-bs-toggle="dropdown" aria-expanded="false">Chat Windows</a>
+                    <ul class="dropdown-menu">
+                      <li><a class="dropdown-item" href="<?php echo APP_URL; ?>chat-windows/qa.php">Q&A Window</a></li>
+                      <li><a class="dropdown-item" href="<?php echo APP_URL; ?>chat-windows/fan.php">File Analyzer</a></li>
+                    </ul>
+                  </li>
                 </ul>
 
               </div>

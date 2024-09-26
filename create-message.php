@@ -63,7 +63,7 @@ if (isset($_POST['submit'])) {
       }
     if (isset($data['id'])) {
       $_SESSION['response']['msg'] = 'Message ' . $msg . ' successfully, MessageID <strong>' . $data['id'] . '</strong>';
-      echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
+      echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '&q=yes"); </script>';
       die;
     }
   }
@@ -79,7 +79,7 @@ $files = $openai->list_files();
       <div class="mb-3 row">
         <label for="AssistantName" class="col-sm-2 col-form-label">Message Content*</label>
         <div class="col-sm-10">
-          <textarea class="form-control shadow-none" name="content"><?php echo text_val('content', $mcontent); ?></textarea>
+          <textarea class="form-control shadow-none" placeholder="Ex: What is the great wall? mentioned in this book" name="content"><?php echo text_val('content', $mcontent); ?></textarea>
 
           <?php if (!empty($_SESSION['validation']['content'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>

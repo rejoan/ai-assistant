@@ -30,8 +30,9 @@ if (isset($_GET['action'])) {
         <th scope="col">SR</th>
         <th scope="col" style="width: 20%">ThreadID</th>
         <th scope="col">Created</th>
-        <th scope="col" style="width: 40%">Resources</th>
-        <th scope="col">Actions</th>
+        <th scope="col" style="width: 30%">Resources</th>
+        <th scope="col" style="width: 20%">Meta</th>
+        <th scope="col" style="width: 15%">Actions</th>
       </tr>
     </thead>
     <tbody>
@@ -54,6 +55,14 @@ if (isset($_GET['action'])) {
               foreach ($tool_resources['file_search']['vector_store_ids'] as $vector) {
                 echo $vector . '</br/>';
               }
+            }
+            ?>
+          </td>
+          <td>
+            <?php
+            $meta = json_decode($thread['metadata'],true);
+            if(!empty($meta)){
+              echo 'Content: '.$meta['content'];
             }
             ?>
           </td>

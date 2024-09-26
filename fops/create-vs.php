@@ -44,25 +44,25 @@ if (isset($_POST['submit'])) {
                 ?>
                 <option value="<?php echo $file['id']; ?>"><?php echo end($upFileName); ?></option>
               <?php endforeach; ?>
-<?php endif; ?>
+            <?php endif; ?>
 
           </select>
-
+          <div class="form-text">Created <a class="btn btn-sm btn-dark" href="<?php echo APP_URL; ?>create-file">Files</a> here, will be available as Document. Document required to create a vector store</div>
           <?php if (!empty($_SESSION['validation']['uploaded_file'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['uploaded_file']; ?></div>
-<?php endif; ?>
+          <?php endif; ?>
         </div>
       </div>
 
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label">Vector Name</label>
         <div class="col-sm-10">
-          <input type="text" class="form-control shadow-none" name="vs_name" value="<?php
-                 echo isset($vstore) ? $vstore['name'] : '';
-                 ?>">
-          <?php if (!empty($_SESSION['validation']['vs_name'])): ?>
+          <input type="text" class="form-control shadow-none" placeholder="Ex: Investigation Report file of Covid19" name="vs_name" value="<?php
+          echo isset($vstore) ? $vstore['name'] : '';
+          ?>">
+                 <?php if (!empty($_SESSION['validation']['vs_name'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['vs_name']; ?></div>
-<?php endif; ?>
+          <?php endif; ?>
         </div>
       </div>
       <div class="mb-3 row">

@@ -107,6 +107,7 @@ if (isset($_POST['submit'])) {
             <option value="file_search">File Search</option>
             <option value="function" disabled="disabled">Function (to be added)</option>
           </select>
+          <div class="form-text">Use <strong>Code Interpreter</strong> for Q&A. Use <strong>File Search</strong> for searching in file content</div>
           <?php if (!empty($_SESSION['validation']['tool'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool']; ?></div>
           <?php endif; ?>
@@ -117,7 +118,7 @@ if (isset($_POST['submit'])) {
         <div class="col-sm-10">
           <select class="form-select shadow-none select2-model" name="gpt-model">
             <option></option>
-            <option value="gpt-4o">GPT-4o</option>
+            <option value="gpt-4o" selected="yes">GPT-4o</option>
             <option value="gpt-3.5-turbo">GPT-3.5 Turbo</option>
             <option value="gpt-4-turbo">GPT-4o Turbo</option>
           </select>

@@ -169,7 +169,10 @@ $assistants = $openai->list_assistants();
           var option = [];
           for (var i = 0; i < Object.keys(response).length; i++) {
             var fulltext = response[i].text;
-            option.push({id: response[i].id, text: fulltext.substring(0, 100)+' ...'});
+            if(fulltext.length > 100){
+              fulltext = fulltext.substring(0, 100)+' ...';
+            }
+            option.push({id: response[i].id, text: fulltext});
           }
           option.unshift({id: '', text: ''});
           $('#additional_messages').select2({

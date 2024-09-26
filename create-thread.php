@@ -94,33 +94,33 @@ $vectors = $vector_list['data'];
   <h5 class="card-header"><?php echo $button_text; ?> Thread</h5>
   <div class="card-body">
     <form action="" method="POST">
-<?php if ($button_text == 'Create'): ?>
+      <?php if ($button_text == 'Create'): ?>
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label">Role</label>
           <div class="col-sm-10">
             <select class="form-select shadow-none select2" name="role">
               <option></option>
-              <option value="user">User</option>
+              <option value="user" selected="yes">User</option>
               <option value="assistant">Assistant</option>
             </select>
             <?php if (!empty($_SESSION['validation']['role'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['role']; ?></div>
             <?php else: ?>
               <div class="form-text">Provide role for your thread message</div>
-  <?php endif; ?>
+            <?php endif; ?>
           </div>
         </div>
 
         <div class="mb-3 row">
           <label class="col-sm-2 col-form-label">Content</label>
           <div class="col-sm-10">
-            <textarea class="form-control shadow-none" name="content"></textarea>
+            <textarea class="form-control shadow-none" name="content" placeholder="Ex: What is three tier process mentioned in this document?"></textarea>
             <?php if (!empty($_SESSION['validation']['content'])): ?>
               <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
-        <?php endif; ?>
+            <?php endif; ?>
           </div>
         </div>
-<?php endif; ?>
+      <?php endif; ?>
 
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label">Tool Resources</label>
@@ -144,13 +144,13 @@ $vectors = $vector_list['data'];
               $fileN = explode('/', $file['filename']);
               ?>
               <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_ids', $file['id'], $code_interpreter); ?>><?php echo end($fileN); ?></option>
-          <?php endforeach; ?>
+            <?php endforeach; ?>
           </select>
           <?php if (!empty($_SESSION['validation']['code_interpreter'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['code_interpreter']; ?></div>
           <?php else: ?>
             <div class="form-text">Files required for <strong>Code Interpreter</strong></div>
-<?php endif; ?>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -161,13 +161,13 @@ $vectors = $vector_list['data'];
             <option></option>
             <?php foreach ($vectors as $vector): ?>
               <option value="<?php echo $vector['id']; ?>" <?php echo select_val('vector_store_ids', $vector['id'], $file_search); ?>><?php echo $vector['name']; ?></option>
-          <?php endforeach; ?>
+            <?php endforeach; ?>
           </select>
           <?php if (!empty($_SESSION['validation']['file_search'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['file_search']; ?></div>
           <?php else: ?>
             <div class="form-text">Vectors required for <strong>File Search</strong></div>
-<?php endif; ?>
+          <?php endif; ?>
         </div>
       </div>
 
@@ -191,9 +191,10 @@ $vectors = $vector_list['data'];
     $('.vector-ids').select2({
       placeholder: 'Please choose vectors',
       allowClear: true,
-      disabled: <?php echo select_val('tools', 'file_search', $tool_resources, true)
-== 'selected="selected"' ? 'false' : 'true';
-?>
+      disabled: <?php
+          echo select_val('tools', 'file_search', $tool_resources, true) == 'selected="selected"'
+                    ? 'false' : 'true';
+          ?>
     });
     $('.tool-resources').select2({
       placeholder: 'Please choose tool resource',
@@ -239,9 +240,10 @@ $vectors = $vector_list['data'];
     $('.file-ids').select2({
       placeholder: 'Please choose file',
       allowClear: true,
-      disabled: <?php echo select_val('tools', 'code_interpreter', $tool_resources, true)
-== 'selected="selected"' ? 'false' : 'true';
-?>
+      disabled: <?php
+          echo select_val('tools', 'code_interpreter', $tool_resources, true) == 'selected="selected"'
+                    ? 'false' : 'true';
+          ?>
     });
 
   });

@@ -118,11 +118,10 @@ class ChatGAssistant {
     $params = array();
     $messages = [];
     if (!empty($role)) {
-      $messages[] = [
-          'role' => $role,
-          'content' => $content
-      ];
+      $msg = ['role' => $role,'content' => $content];
+      $messages[] = $msg;
       $params['messages'] = $messages;
+      $params['metadata'] = $msg;
     }
     $tool_resources = [];
     if (!empty($file_ids)) {
