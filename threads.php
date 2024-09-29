@@ -21,7 +21,7 @@ if (isset($_GET['action'])) {
 ?>
 <div class="row">
   <h3 class="col">Threads</h3>
-  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>/create-thread.php"><i class="bi bi-file-plus"></i> Add a Thread</a></p>
+  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>create-thread.php"><i class="bi bi-file-plus"></i> Add a Thread</a></p>
 </div>
 <div class="table-responsive">
   <table class="table table-bordered table-striped table-hover">

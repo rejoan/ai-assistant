@@ -32,24 +32,16 @@ if (isset($_POST['submit'])) {
       );
       $msg = 'updated';
     } else {
-      $msg_id = $_POST['additional_messages'];
-      $message = $openai->get_message($thread, $msg_id);
-      $role = $content = '';
+      $msg_detail = $_POST['additional_messages'];
       $meta = [];
-      if (!empty($msg_id)) {
-        if (isset($message['role'])) {
-          $role = $message['role'];
-        }
-        if (isset($message['content'][0])) {
-          $content = $message['content'][0]['text']['value'];
-        }
-        $meta = ['query_msg' => $msg_id];
+      if (!empty($msg_detail)) {
+        $meta = ['query_msg' => $msg_detail];
       }
       $data = $openai->create_run(
               $thread,
               $assistant,
-              $role,
-              $content,
+              'user',
+              $msg_detail,
               $meta
       );
       $msg = 'created';
@@ -169,10 +161,11 @@ $assistants = $openai->list_assistants();
           var option = [];
           for (var i = 0; i < Object.keys(response).length; i++) {
             var fulltext = response[i].text;
+            var shorttext = fulltext;
             if(fulltext.length > 100){
-              fulltext = fulltext.substring(0, 100)+' ...';
+              shorttext = fulltext.substring(0, 100)+' ...';
             }
-            option.push({id: response[i].id, text: fulltext});
+            option.push({id: fulltext, text: shorttext});
           }
           option.unshift({id: '', text: ''});
           $('#additional_messages').select2({

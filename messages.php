@@ -15,6 +15,9 @@ if (isset($_GET['action'])) {
   if (isset($_GET['q'])) {
     $q = '';
     $msgText = 'Messages';
+    if (!isset($messages['data'])) {
+      return;
+    }
     $msgs = $messages['data'];
     $textArr = [];
     foreach ($msgs as $key => $val) {
@@ -50,7 +53,7 @@ if (isset($_GET['action'])) {
 <div class="row">
   <h3 class="col">Messages</h3>
   <p class="col text-end mb-1">
-    <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>messages.php?action=display&tid=<?php echo $_GET['tid'].$q; ?>"><i class="bi bi-list"></i> <?php echo $msgText;?></a>
+    <a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>messages.php?action=display&tid=<?php echo $_GET['tid'] . $q; ?>"><i class="bi bi-list"></i> <?php echo $msgText; ?></a>
   </p>
   <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>create-message.php?stid=<?php echo $_GET['tid']; ?>"><i class="bi bi-file-plus"></i> Add a Message</a></p>
 </div>
@@ -91,10 +94,9 @@ if (isset($_GET['action'])) {
                 <?php
                 if (isset($tid)) {
                   $theRun = $openai->get_run($tid, $message['run_id']);
-                  $theMsg = (!empty($theRun['metadata']['query_msg'])) ? $openai->get_message($tid, $theRun['metadata']['query_msg'])
+                  $theMsg = (!empty($theRun['metadata']['query_msg'])) ? $theRun['metadata']['query_msg']
                             : '';
-                  echo isset($theMsg['content'][0]['text']) ? $theMsg['content'][0]['text']['value']
-                            : '';
+                  echo $theMsg;
                 }
                 ?>
               </td>
@@ -113,10 +115,11 @@ if (isset($_GET['action'])) {
               <?php endif; ?>
               <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
-          <?php $k++;
+          <?php
+          $k++;
         endforeach;
         ?>
-<?php endif; ?>
+      <?php endif; ?>
     </tbody>
   </table>
 </div>

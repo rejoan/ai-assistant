@@ -11,7 +11,8 @@ if (isset($_GET['action'])) {
   }
 }
 $edit = isset($message['attachments'][0]) ? $message['attachments'][0] : '';
-$tools_type = isset($message['attachments'][0]['tools'][0]) ? $message['attachments'][0]['tools'][0] : '';
+$tools_type = isset($message['attachments'][0]['tools'][0]) ? $message['attachments'][0]['tools'][0]
+          : '';
 
 if (isset($_POST['submit'])) {
   $content_str = trim($_POST['content']);
@@ -25,14 +26,17 @@ if (isset($_POST['submit'])) {
   }
   $thread = filter_var($thread_str, FILTER_SANITIZE_FULL_SPECIAL_CHARS);
   $attachments = [];
-  $file_id = trim($_POST['file_id']);
-  $tool_type = trim($_POST['tool_type']);
-  if (!empty($file_id)) {
-    if (empty($tool_type)) {
-      $_SESSION['validation']['tool_type'] = 'Tools type required if file selected';
+  $file_id = '';
+  $tool_type = [];
+  if (isset($_POST['file_id'])) {
+    $file_id = trim($_POST['file_id']);
+    $tool_type = trim($_POST['tool_type']);
+    if (!empty($file_id)) {
+      if (empty($tool_type)) {
+        $_SESSION['validation']['tool_type'] = 'Tools type required if file selected';
+      }
     }
   }
-  
   if (empty(array_filter($_SESSION['validation']))) {
     if (strpos($_SERVER['HTTP_REFERER'], 'modify') !== false) {
       $msg_id = $_POST['id'];
@@ -55,12 +59,12 @@ if (isset($_POST['submit'])) {
       );
       $msg = 'created';
     }
-    
+
     if (isset($data['error'])) {
-        $_SESSION['response']['msg'] = $data['error']['message'];
-        echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
-        die;
-      }
+      $_SESSION['response']['msg'] = $data['error']['message'];
+      echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '"); </script>';
+      die;
+    }
     if (isset($data['id'])) {
       $_SESSION['response']['msg'] = 'Message ' . $msg . ' successfully, MessageID <strong>' . $data['id'] . '</strong>';
       echo '<script> location.replace("./messages.php?action=display&tid=' . $data['thread_id'] . '&q=yes"); </script>';
@@ -85,7 +89,7 @@ $files = $openai->list_files();
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['content']; ?></div>
           <?php else: ?>
             <div class="form-text">Provide content for your message</div>
-          <?php endif; ?>
+<?php endif; ?>
         </div>
       </div>
 
@@ -96,11 +100,11 @@ $files = $openai->list_files();
             <option></option>
             <?php foreach ($tempArray as $thread): ?>
               <option value="<?php echo $thread['id']; ?>" <?php echo select_val('thread_id', $thread['id'], $message); ?>><?php echo $thread['id']; ?></option>
-            <?php endforeach; ?>
+          <?php endforeach; ?>
           </select>
           <?php if (!empty($_SESSION['validation']['thread'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['thread']; ?></div>
-          <?php endif; ?>
+<?php endif; ?>
         </div>
       </div>
 
@@ -116,7 +120,7 @@ $files = $openai->list_files();
                 ?>
                 <option value="<?php echo $file['id']; ?>" <?php echo select_val('file_id', $file['id'], $edit); ?>><?php echo end($upFileName); ?></option>
               <?php endforeach; ?>
-            <?php endif; ?>
+<?php endif; ?>
 
           </select>
         </div>
@@ -131,7 +135,7 @@ $files = $openai->list_files();
           </select>
           <?php if (!empty($_SESSION['validation']['tool_type'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['tool_type']; ?></div>
-          <?php endif; ?>
+<?php endif; ?>
         </div>
       </div>
 
@@ -143,8 +147,8 @@ $files = $openai->list_files();
         <label class="col-sm-2 col-form-label"></label>
         <div class="col-sm-10">
           <input name="id" type="hidden" value="<?php
-          echo text_val('id', $message);
-          ?>">
+                 echo text_val('id', $message);
+                 ?>">
           <input name="submit" type="submit" class="btn btn-dark" value="<?php echo $button_text; ?>">
         </div>
       </div>
