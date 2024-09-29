@@ -1,19 +1,24 @@
 <?php
 include('header.php');
+$q = '&q=yes';
+$qurl = '';
 if (isset($_GET['action'])) {
   $tid = trim($_GET['tid']);
   if ($_GET['action'] == 'delete') {
     $mid = trim($_GET['id']);
+    if (isset($_GET['q'])) {
+      $qurl = '&q=yes';
+    }
     $data = $openai->remove_message($tid, $mid);
     $_SESSION['response']['msg'] = 'Message deleted successfully, MessageID <strong>' . $data['id'] . '</strong>';
-    echo '<script> location.replace("./messages.php?action=display&tid=' . $tid . '"); </script>';
+    echo '<script> location.replace("./messages.php?action=display&tid=' . $tid .$qurl. '"); </script>';
     die;
   }
   $messages = $openai->list_messages($tid);
-  $q = '&q=yes';
   $msgText = 'Questions';
   if (isset($_GET['q'])) {
     $q = '';
+    $qurl = '&q=yes';
     $msgText = 'Messages';
     if (!isset($messages['data'])) {
       return;
@@ -113,7 +118,7 @@ if (isset($_GET['action'])) {
               <?php if (empty($message['run_id'])): ?>
                 <a title="Make Run" class="btn btn-sm btn-dark" href="./runs/create-run.php?rtid=<?php echo $message['thread_id']; ?>&rmid=<?php echo $message['id']; ?>"><i class="bi bi-bricks"></i></a>
               <?php endif; ?>
-              <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id']; ?>"><i class="bi bi-trash-fill"></i></a></td>
+              <a class="btn btn-sm btn-danger" onclick="return confirm('Are you sure you want to delete?');" href="./messages.php?action=delete&id=<?php echo $message['id']; ?>&tid=<?php echo $message['thread_id'] . $qurl; ?>"><i class="bi bi-trash-fill"></i></a></td>
           </tr>
           <?php
           $k++;

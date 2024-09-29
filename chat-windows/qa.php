@@ -37,8 +37,8 @@ if (!empty($_SESSION['validation']['param'])):
     <form action="" method="POST" enctype="multipart/form-data">
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label">Answer</label>
-        <div id="answerBox" class="col-sm-10 bg-light border border-info-subtle rounded-1" style="min-height:100px;">
-          <img style="display: none;" width="100" src="../assets/images/loader.gif" alt="loading"/>
+        <div id="answerBox" class="col-sm-10 bg-light border border-info-subtle rounded-1 pb-4" style="min-height:80px;max-height: 300px;overflow-y: scroll;position: relative;">
+          <img id="loader" style="display: none;position: absolute;bottom: 0;left: 0;" width="100" src="../assets/images/loader.gif" alt="loading"/>
         </div>
       </div>
       <div class="mb-3 row">
@@ -61,6 +61,10 @@ if (!empty($_SESSION['validation']['param'])):
     $('#snd_msg').on('click', function (e) {
       e.preventDefault();
       var msg = $('#msg').val();
+      if(msg.length < 10){
+        $('#answerBox').append('<p>Please enter a question first</p>');
+        return false;
+      }
       var tid = '<?php echo $tid;?>';
       $.ajax({
         url: '<?php echo APP_URL; ?>data-s.php',
@@ -73,13 +77,20 @@ if (!empty($_SESSION['validation']['param'])):
           tid: tid
         },
         beforeSend: function () {
-          $('#answerBox').append('Question: '+msg);
+          $('#answerBox').append('<p class="mt-2"><strong>Question: '+msg+'</strong></p>');
           $('#answerBox img').show();
+          var divHeight = $('#answerBox')[0].scrollHeight;
+          document.getElementById('answerBox').scrollTo(0, divHeight);
+          var scrl = divHeight/4;
+          $('#loader').css('bottom','-'+scrl+'px');
           $(this).addClass('disabled');
+          $('#msg').val('');
         },
         success: function (response) {
-          $('#msg').val('');
-          $('#answerBox').text(response.msg);
+          $('#answerBox img').hide();
+          $('#answerBox').append(response.msg);
+          var divHeight = $('#answerBox')[0].scrollHeight;
+          document.getElementById('answerBox').scrollTo(0, divHeight);
           $(this).removeClass('disabled');
         }
       });
