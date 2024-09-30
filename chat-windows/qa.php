@@ -44,7 +44,7 @@ if (!empty($_SESSION['validation']['param'])):
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label">Your Message</label>
         <div class="col-sm-10 p-0">
-          <textarea id="msg" class="form-control shadow-none" name="message"></textarea>
+          <textarea id="msg" class="form-control shadow-none" name="message" placeholder="Please write question & Hit Send button"></textarea>
         </div>
       </div>
       <div class="mb-3 row">
@@ -64,6 +64,8 @@ if (!empty($_SESSION['validation']['param'])):
       if(msg.length < 10){
         $('#answerBox').find('.validation-msg').remove();
         $('#answerBox').append('<p class="mt-2 validation-msg fw-bold">Please enter a question first</p>');
+        var divHeight = $('#answerBox')[0].scrollHeight;
+        document.getElementById('answerBox').scrollTo(0, divHeight);
         return false;
       }
       var tid = '<?php echo $tid;?>';
