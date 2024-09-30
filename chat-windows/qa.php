@@ -37,8 +37,8 @@ if (!empty($_SESSION['validation']['param'])):
     <form action="" method="POST" enctype="multipart/form-data">
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label">Answer</label>
-        <div id="answerBox" class="col-sm-10 bg-light border border-info-subtle rounded-1 pb-4" style="min-height:80px;max-height: 300px;overflow-y: scroll;position: relative;">
-          <img id="loader" style="display: none;position: absolute;bottom: 0;left: 0;" width="100" src="../assets/images/loader.gif" alt="loading"/>
+        <div id="answerBox" class="col-sm-10 border border-info-subtle rounded-1 pb-4" style="min-height:200px;max-height: 300px;overflow-y: scroll;position: relative;">
+          
         </div>
       </div>
       <div class="mb-3 row">
@@ -49,8 +49,8 @@ if (!empty($_SESSION['validation']['param'])):
       </div>
       <div class="mb-3 row">
         <label class="col-sm-2 col-form-label"></label>
-        <div class="col-sm-10">
-          <input id="snd_msg" name="submit" type="submit" class="btn btn-dark" value="Send">
+        <div class="col-sm-2 p-0">
+          <button id="snd_msg" type="submit" class="btn btn-dark"><i class="bi bi-send"></i> Send</button>
         </div>
       </div>
     </form>
@@ -62,7 +62,8 @@ if (!empty($_SESSION['validation']['param'])):
       e.preventDefault();
       var msg = $('#msg').val();
       if(msg.length < 10){
-        $('#answerBox').append('<p>Please enter a question first</p>');
+        $('#answerBox').find('.validation-msg').remove();
+        $('#answerBox').append('<p class="mt-2 validation-msg fw-bold">Please enter a question first</p>');
         return false;
       }
       var tid = '<?php echo $tid;?>';
@@ -77,17 +78,16 @@ if (!empty($_SESSION['validation']['param'])):
           tid: tid
         },
         beforeSend: function () {
-          $('#answerBox').append('<p class="mt-2"><strong>Question: '+msg+'</strong></p>');
-          $('#answerBox img').show();
+          $('#answerBox').find('.validation-msg').remove();
+          $('#answerBox').append('<p class="mt-2 mb-1 fw-bold">Question: '+msg+'</p>');
           var divHeight = $('#answerBox')[0].scrollHeight;
           document.getElementById('answerBox').scrollTo(0, divHeight);
-          var scrl = divHeight/4;
-          $('#loader').css('bottom','-'+scrl+'px');
+          $('#answerBox').append('<img id="loader" width="70" src="../assets/images/loader.gif" alt="loading"/>');
           $(this).addClass('disabled');
           $('#msg').val('');
         },
         success: function (response) {
-          $('#answerBox img').hide();
+          $('#loader').remove();
           $('#answerBox').append(response.msg);
           var divHeight = $('#answerBox')[0].scrollHeight;
           document.getElementById('answerBox').scrollTo(0, divHeight);
