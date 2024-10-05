@@ -56,7 +56,7 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
     if (basename($_POST['l']) == 'qa.php') {
       $assistants = $openai->list_assistants();
       if (count($assistants) < 1) {
-        echo json_encode(['msg' => 'No assistant available']);
+        echo json_encode(['error' => true, 'msg' => 'No assistant available']);
         die;
       }
       $aid = $assistants[0]['id'];
@@ -89,67 +89,94 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
     if (basename($_POST['l']) == 'fan.php') {
       $assistants = $openai->list_assistants();
       if (count($assistants) < 1) {
-        echo json_encode(['msg' => 'No assistant available']);
+        echo json_encode(['error' => true, 'msg' => 'No assistant available']);
         die;
       }
       $aid = $assistants[0]['id'];
       $tid = $_POST['tid'];
-      if(isset($_FILES['fsr'])){
+      $file_id = '';
+
+      if (isset($_FILES['fsr'])) {// if select file for upload
         $filename = $_FILES['fsr']['name'];
+        if (!empty($filename)) {
+          if (file_exists('./docs/' . $filename)) {
+            echo json_encode(['error' => true, 'msg' => 'File already exist']);
+            die;
+          }
+
+// Check file size
+          if ($_FILES['fsr']['size'] > 50000000) {
+            echo json_encode(['error' => true, 'msg' => 'file is too big']);
+            die;
+          }
+
+          $target_dir = './docs/';
+          $ext = pathinfo($filename, PATHINFO_EXTENSION);
+          $rep_name = str_replace('.' . $ext, '', $filename);
+          $docname = str_replace([',', ' ', '-', '.'], '_', $rep_name);
+          $target_file = $target_dir . $docname . '.' . $ext;
+          if (file_exists($target_file)) {
+            echo json_encode(['error' => true, 'msg' => 'file exist']);
+            die;
+          }
+          move_uploaded_file($_FILES['fsr']['tmp_name'], $target_file);
+          $file_type = $_FILES['fsr']['type'];
+          $data = $openai->create_file(
+                  $target_file,
+                  'assistants',
+                  $file_type
+          );
+          if (!empty($data['id'])) {
+            $file_id = $data['id'];
+          }
+        }
       }
-      
 
       if (isset($_POST['doc'])) {
         $filename = trim($_POST['doc']);
-        $file_path = '../docs/' . $filename;
-        $file_type = mime_content_type($file_path);
-        $fileList = $openai->list_files();
-        if (isset($fileList['data'])) {
-          $key = array_search($file_path, array_column($fileList['data'], 'filename'));
-          echo json_encode(['kkk' => $key]);
+        if (!empty($filename)) {
+          $file_path = './docs/' . $filename;
+          $basename = basename($file_path);
+          $file_type = mime_content_type($file_path);
+          $fileList = $openai->list_files();
+          if (isset($fileList['data'])) {
+            $filenameArr = array_column($fileList['data'], 'filename', 'id');
+            $trName = [];
+            foreach ($filenameArr as $k => $fn) {
+              $trName[$k] = basename($fn);
+            }
+            $key = array_search($basename, $trName);
+            if ($key !== false) {// file exist
+              $file_id = $key;
+            }
+          }
+        }
+      }
+
+      if (empty($file_id)) {
+        echo json_encode(['error' => true, 'msg' => 'Please choose a file first']);
+        die;
+      }
+      $attachments = [['file_id' => $file_id, 'tools' => [['type' => 'code_interpreter']]]];
+      $additional_messages[0]['attachments'] = $attachments;
+      $stream = $client->threads()->runs()->createStreamed(
+              threadId: $tid,
+              parameters: [
+                  'assistant_id' => $aid,
+                  'additional_messages' => $additional_messages,
+                  'metadata' => ['query_msg' => $content]
+              ],
+      );
+
+      foreach ($stream as $response) {
+        if ($response->event == 'thread.run.completed') {
+          $runID = $response->response->id;
+          $messages = $openai->list_messages($tid);
+          $msgs = $messages['data'];
+          $key = array_search($runID, array_column($msgs, 'run_id'));
+          echo json_encode(['msg' => $msgs[$key]['content']['0']['text']['value']]);
           die;
         }
-        return;
-        $data = $openai->create_file(
-                $file_name,
-                'assistants',
-                $file_type
-        );
-        if (!empty($data['id'])) {
-          $additional_messages['attachments'] = ['file_id' => $data['id'], 'tools' => ['type' => 'code_interpreter']];
-        }
-        $stream = $client->threads()->runs()->createStreamed(
-                threadId: $tid,
-                parameters: [
-                    'assistant_id' => $aid,
-                    'additional_messages' => $additional_messages,
-                    'metadata' => ['query_msg' => $content]
-                ],
-        );
-      }
-
-      if (file_exists('./docs/' . $_FILES['fsr']['name'])) {
-        echo json_encode(['error' => true, 'msg' => 'File already exist']);
-        die;
-      }
-
-// Check file size
-      if ($_FILES['fsr']['size'] > 500000) {
-        echo json_encode(['error' => true, 'msg' => 'file is too big']);
-        die;
-      }
-
-      $target_dir = './docs/';
-      $target_file = $target_dir . basename($_FILES['fsr']['name']);
-      if (move_uploaded_file($_FILES['fsr']['tmp_name'], $target_file)) {
-        $data = $openai->create_file(
-                $target_file,
-                'assistants',
-                $file_type
-        );
-      } else {
-        echo json_encode(['error' => true, 'msg' => 'error']);
-        die;
       }
     }
   }

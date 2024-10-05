@@ -21,7 +21,7 @@ if (isset($_POST['submit'])) {
     $_SESSION['validation']['param'] = 'Please enter message first';
   }
 }
-$files = scandir('../docs');
+$files = $openai->list_files();
 if (!empty($_SESSION['validation']['param'])):
   ?>
   <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['param']; ?></div>
@@ -48,12 +48,15 @@ if (!empty($_SESSION['validation']['param'])):
           <select id="doc" class="form-select shadow-none select2" name="doc">
             <option></option>
             <?php
-            foreach ($files as $k => $file):if ($file === '.' || $file === '..') {
-                continue;
-              }
-              ?>
-              <option value="<?php echo $file; ?>"><?php echo $file; ?></option>
-            <?php endforeach; ?>
+            if (isset($files['data'])):
+              foreach ($files['data'] as $file):
+                ?>
+                <option value="<?php echo basename($file['filename']); ?>"><?php echo basename($file['filename']); ?></option>
+
+                <?php
+              endforeach;
+            endif;
+            ?>
           </select>
           <div class="form-text">You may choose previous file or upload new file from below</div>
         </div>
@@ -64,7 +67,7 @@ if (!empty($_SESSION['validation']['param'])):
           <div class="input-group">
             <input type="file" id="fsr" class="form-control shadow-none" name="fsr" />
             <button id="clear-file" class="btn btn-dark">Clear File</button>
-            <div id="file-val" class="form-text text-danger"></div>
+            <div id="file-val" class="form-text text-danger w-100"></div>
           </div>
         </div>
       </div>
@@ -94,7 +97,7 @@ if (!empty($_SESSION['validation']['param'])):
         allowClear: true
       });
     });
-    
+
     $('#clear-file').click(function (e) {
       e.preventDefault();
       $('#fsr').val(null);
@@ -114,11 +117,11 @@ if (!empty($_SESSION['validation']['param'])):
       e.preventDefault();
       var msg = $('#msg').val();
       if (msg.length < 10) {
-//        $('#answerBox').find('.validation-msg').remove();
-//        $('#answerBox').append('<p class="mt-2 validation-msg fw-bold">Please enter a question first</p>');
-//        var divHeight = $('#answerBox')[0].scrollHeight;
-//        document.getElementById('answerBox').scrollTo(0, divHeight);
-//        return false;
+        $('#answerBox').find('.validation-msg').remove();
+        $('#answerBox').append('<p class="mt-2 validation-msg fw-bold">Please enter a question first</p>');
+        var divHeight = $('#answerBox')[0].scrollHeight;
+        document.getElementById('answerBox').scrollTo(0, divHeight);
+        return false;
       }
       var tid = '<?php echo $tid; ?>';
       var doc = $('#doc').val();
@@ -138,7 +141,7 @@ if (!empty($_SESSION['validation']['param'])):
         data: formData,
         beforeSend: function () {
           $('#answerBox').find('.validation-msg').remove();
-          $('#answerBox').append('<p class="mt-2 mb-1 fw-bold">Question: ' + msg + '</p>');
+          $('#answerBox').append('<p class="validation-msg mt-2 mb-1 fw-bold">Question: ' + msg + '</p>');
           var divHeight = $('#answerBox')[0].scrollHeight;
           document.getElementById('answerBox').scrollTo(0, divHeight);
           $('#answerBox').append('<img id="loader" width="70" src="../assets/images/loader.gif" alt="loading"/>');
@@ -150,10 +153,11 @@ if (!empty($_SESSION['validation']['param'])):
           $(this).removeClass('disabled');
           var result = JSON.parse(response);
           if (result.error) {
-            $('#file-val').text(result.msg);
+            $('#file-val').html('<p class="validation-msg">' + result.msg + '</p>');
+            $('#answerBox').append('<p class="validation-msg text-danger">' + result.msg + '</p>');
             return false;
           }
-          $('#answerBox').append(response.msg);
+          $('#answerBox').append(result.msg);
           var divHeight = $('#answerBox')[0].scrollHeight;
           document.getElementById('answerBox').scrollTo(0, divHeight);
         }
