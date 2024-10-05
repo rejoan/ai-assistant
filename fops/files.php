@@ -3,6 +3,15 @@ include('../header.php');
 if (isset($_GET['action'])) {
   if ($_GET['action'] == 'delete') {
     $id = trim($_GET['id']);
+    $prevFile = $openai->retrive_file($id);
+    if (empty($prevFile)) {
+      $_SESSION['response']['msg'] = 'File not found';
+      echo '<script> location.replace("./files.php"); </script>';
+      die;
+    }
+    if (file_exists($prevFile['filename'])) {
+      unlink($prevFile['filename']);
+    }
     $data = $openai->remove_file($id);
     $_SESSION['response']['msg'] = 'File deleted successfully, FileID <strong>' . $data['id'] . '</strong>';
     echo '<script> location.replace("./files.php"); </script>';
@@ -13,7 +22,7 @@ $files = $openai->list_files();
 ?>
 <div class="row">
   <h3 class="col">Files</h3>
-  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>/fops/create-file.php"><i class="bi bi-file-plus"></i> Add new File</a></p>
+  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-file.php"><i class="bi bi-file-plus"></i> Add new File</a></p>
 </div>
 <div class="table-responsive">
   <table class="table table-bordered table-striped table-hover">

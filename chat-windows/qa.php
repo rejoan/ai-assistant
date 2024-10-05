@@ -56,6 +56,7 @@ if (!empty($_SESSION['validation']['param'])):
     </form>
   </div>
 </div>
+<script src="<?php echo APP_URL; ?>assets/js/markdown/marked.min.js"></script>
 <script>
   $(document).ready(function () {
     $('#snd_msg').on('click', function (e) {
@@ -77,7 +78,8 @@ if (!empty($_SESSION['validation']['param'])):
         cache: false,
         data: {
           msg: msg,
-          tid: tid
+          tid: tid,
+          l:'<?php echo $_SERVER['PHP_SELF'];?>'
         },
         beforeSend: function () {
           $('#answerBox').find('.validation-msg').remove();
@@ -90,15 +92,19 @@ if (!empty($_SESSION['validation']['param'])):
         },
         success: function (response) {
           $('#loader').remove();
-          $('#answerBox').append(response.msg);
+          $('#answerBox').append('<div>'+response.msg+'</div><a id="markdown-it" class="btn btn-sm btn-dark" href="#">MarkedDown</a>');
           var divHeight = $('#answerBox')[0].scrollHeight;
           document.getElementById('answerBox').scrollTo(0, divHeight);
           $(this).removeClass('disabled');
         }
       });
     });
+    $('body').on('click','#markdown-it',function(e){
+      e.preventDefault();
+      var content = $(this).prev().html();
+      $(this).prev().html(marked.parse(content));
+    });
   });
-
 </script>
 <?php
 session_destroy();

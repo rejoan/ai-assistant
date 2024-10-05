@@ -118,7 +118,7 @@ class ChatGAssistant {
     $params = array();
     $messages = [];
     if (!empty($role)) {
-      $msg = ['role' => $role,'content' => $content];
+      $msg = ['role' => $role, 'content' => $content];
       $messages[] = $msg;
       $params['messages'] = $messages;
       $params['metadata'] = $msg;
@@ -208,7 +208,7 @@ class ChatGAssistant {
     $params = array();
     $params['role'] = $role;
     $params['content'] = $content;
-    if(!empty($file_id)){
+    if (!empty($file_id)) {
       $params['attachments'] = [['file_id' => $file_id, 'tools' => [['type' => $tool_type]]]];
     }
     $response = $this->send_post_request(
@@ -477,7 +477,8 @@ class ChatGAssistant {
    * @return array
    * @throws \Exception
    */
-  public function create_run($thread_id, $assistant_id, $role, $content, $meta = [], $stream = false) {
+  public function create_run($thread_id, $assistant_id, $role, $content, $meta = [], $stream
+          = false, $attachments = []) {
     $params['assistant_id'] = $assistant_id;
     $additional_messages = [];
     if (!empty($role)) {//send role & content from script to include an additional msg
@@ -485,12 +486,15 @@ class ChatGAssistant {
           'role' => $role,
           'content' => $content
       ];
+      if (!empty($attachments)) {
+        $additional_messages['attachments'] = $attachments;
+      }
       $params['additional_messages'] = $additional_messages;
-      if(!empty($meta)){
+      if (!empty($meta)) {
         $params['metadata'] = $meta;
       }
     }
-    if($stream){
+    if ($stream) {
       $params['stream'] = true;
     }
     $response = $this->send_post_request('/threads/' . $thread_id . '/runs',
@@ -571,6 +575,11 @@ class ChatGAssistant {
     return $response;
   }
 
+  /**
+   * get the file
+   * @param string $file_id
+   * @return array
+   */
   public function retrive_file($file_id) {
     $response = $this->send_get_request('/files/' . $file_id);
     return $response;

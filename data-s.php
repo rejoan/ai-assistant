@@ -1,9 +1,11 @@
 <?php
+
 require_once(__DIR__ . '/vendor/autoload.php');
 require_once(__DIR__ . '/ChatGAssistant.php');
 require_once(__DIR__ . '/config.php');
 
 use ChatGPTA\ChatGAssistant;
+
 $openai = new ChatGAssistant(OPENAI_API_KEY);
 
 if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
@@ -43,7 +45,7 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
     echo json_encode($final_msg);
     die;
   }
-  if (isset($_POST['msg'])) {
+  if (isset($_POST['l'])) {
     $additional_messages = [];
     $content = trim($_POST['msg']);
     $additional_messages[] = [
@@ -51,34 +53,104 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
         'content' => $content
     ];
     $client = OpenAI::client(OPENAI_API_KEY);
-    $assistants = $openai->list_assistants();
-    if (count($assistants) < 1) {
-      echo json_encode(['msg' => 'No assistant available']);
+    if (basename($_POST['l']) == 'qa.php') {
+      $assistants = $openai->list_assistants();
+      if (count($assistants) < 1) {
+        echo json_encode(['msg' => 'No assistant available']);
+        die;
+      }
+      $aid = $assistants[0]['id'];
+
+      $tid = $_POST['tid'];
+      $stream = $client->threads()->runs()->createStreamed(
+              threadId: $tid,
+              parameters: [
+                  'assistant_id' => $aid,
+                  'additional_messages' => $additional_messages,
+                  'metadata' => ['query_msg' => $content]
+              ],
+      );
+
+      foreach ($stream as $response) {
+        if ($response->event == 'thread.run.completed') {
+          $runID = $response->response->id;
+          $messages = $openai->list_messages($tid);
+          $msgs = $messages['data'];
+          $key = array_search($runID, array_column($msgs, 'run_id'));
+          echo json_encode(['msg' => $msgs[$key]['content']['0']['text']['value']]);
+          die;
+        }
+      }
+      echo json_encode(['data' => 'asdsa']);
       die;
     }
-    $aid = $assistants[0]['id'];
 
-    $tid = $_POST['tid'];
-    $stream = $client->threads()->runs()->createStreamed(
-            threadId: $tid,
-            parameters: [
-                'assistant_id' => $aid,
-                'additional_messages' => $additional_messages,
-                'metadata' => ['query_msg' => $content]
-            ],
-    );
+    // file analyzer window
+    if (basename($_POST['l']) == 'fan.php') {
+      $assistants = $openai->list_assistants();
+      if (count($assistants) < 1) {
+        echo json_encode(['msg' => 'No assistant available']);
+        die;
+      }
+      $aid = $assistants[0]['id'];
+      $tid = $_POST['tid'];
+      if(isset($_FILES['fsr'])){
+        $filename = $_FILES['fsr']['name'];
+      }
+      
 
-    foreach ($stream as $response) {
-      if ($response->event == 'thread.run.completed') {
-        $runID = $response->response->id;
-        $messages = $openai->list_messages($tid);
-        $msgs = $messages['data'];
-        $key = array_search($runID, array_column($msgs, 'run_id'));
-        echo json_encode(['msg' => $msgs[$key]['content']['0']['text']['value']]);
+      if (isset($_POST['doc'])) {
+        $filename = trim($_POST['doc']);
+        $file_path = '../docs/' . $filename;
+        $file_type = mime_content_type($file_path);
+        $fileList = $openai->list_files();
+        if (isset($fileList['data'])) {
+          $key = array_search($file_path, array_column($fileList['data'], 'filename'));
+          echo json_encode(['kkk' => $key]);
+          die;
+        }
+        return;
+        $data = $openai->create_file(
+                $file_name,
+                'assistants',
+                $file_type
+        );
+        if (!empty($data['id'])) {
+          $additional_messages['attachments'] = ['file_id' => $data['id'], 'tools' => ['type' => 'code_interpreter']];
+        }
+        $stream = $client->threads()->runs()->createStreamed(
+                threadId: $tid,
+                parameters: [
+                    'assistant_id' => $aid,
+                    'additional_messages' => $additional_messages,
+                    'metadata' => ['query_msg' => $content]
+                ],
+        );
+      }
+
+      if (file_exists('./docs/' . $_FILES['fsr']['name'])) {
+        echo json_encode(['error' => true, 'msg' => 'File already exist']);
+        die;
+      }
+
+// Check file size
+      if ($_FILES['fsr']['size'] > 500000) {
+        echo json_encode(['error' => true, 'msg' => 'file is too big']);
+        die;
+      }
+
+      $target_dir = './docs/';
+      $target_file = $target_dir . basename($_FILES['fsr']['name']);
+      if (move_uploaded_file($_FILES['fsr']['tmp_name'], $target_file)) {
+        $data = $openai->create_file(
+                $target_file,
+                'assistants',
+                $file_type
+        );
+      } else {
+        echo json_encode(['error' => true, 'msg' => 'error']);
         die;
       }
     }
-    echo json_encode(['data' => 'asdsa']);
-    die;
   }
 }
