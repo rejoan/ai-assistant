@@ -13,7 +13,7 @@ $vectors = $openai->list_vectors();
 ?>
 <div class="row">
   <h3 class="col">Vector Stores</h3>
-  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>/create-vs.php"><i class="bi bi-file-plus"></i> Add a Vector Store</a></p>
+  <p class="col text-end mb-1"><a class="btn btn-dark btn-sm" href="<?php echo APP_URL; ?>fops/create-vs.php"><i class="bi bi-file-plus"></i> Add a Vector Store</a></p>
 </div>
 
 <div class="table-responsive">

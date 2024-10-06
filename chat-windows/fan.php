@@ -72,6 +72,15 @@ if (!empty($_SESSION['validation']['param'])):
         </div>
       </div>
       <div class="mb-3 row">
+        <label for="AssistantName" class="col-sm-2 col-form-label">Tool Type</label>
+        <div class="col-sm-10 p-0">
+          <select id="type" class="form-select shadow-none select2" name="type">
+            <option value="code_interpreter" selected="yes">Code Interpreter</option>
+            <option value="file_search">File Search</option>
+          </select>
+        </div>
+      </div>
+      <div class="mb-3 row">
         <label class="col-sm-2 col-form-label"></label>
         <div class="col-sm-2 p-0">
           <button id="snd_msg" type="submit" class="btn btn-dark"><i class="bi bi-send"></i> Send</button>
@@ -82,16 +91,16 @@ if (!empty($_SESSION['validation']['param'])):
 </div>
 <script>
   $(document).ready(function () {
-    $('.select2').on('select2:select', function (e) {
+    $('#doc').on('select2:select', function (e) {
       $('#fsr,#clear-file').attr('disabled', true);
     });
 
-    $('.select2').on('select2:clear', function (e) {
+    $('#doc').on('select2:clear', function (e) {
       $('#fsr,#clear-file').attr('disabled', false);
     });
 
     $('#fsr').change(function () {
-      $('.select2').select2({
+      $('#doc').select2({
         placeholder: 'Please choose a file',
         disabled: true,
         allowClear: true
@@ -101,7 +110,7 @@ if (!empty($_SESSION['validation']['param'])):
     $('#clear-file').click(function (e) {
       e.preventDefault();
       $('#fsr').val(null);
-      $('.select2').select2({
+      $('#doc').select2({
         placeholder: 'Please choose a file',
         disabled: false,
         allowClear: true
@@ -125,11 +134,13 @@ if (!empty($_SESSION['validation']['param'])):
       }
       var tid = '<?php echo $tid; ?>';
       var doc = $('#doc').val();
+      var type = $('#type').val();
       var formData = new FormData();
       formData.append('fsr', $('#fsr')[0].files[0]);
       formData.append('msg', msg);
       formData.append('tid', tid);
       formData.append('doc', doc);
+      formData.append('type', type);
       formData.append('l', '<?php echo $_SERVER['PHP_SELF']; ?>');
       $.ajax({
         url: '<?php echo APP_URL; ?>data-s.php',
@@ -141,6 +152,7 @@ if (!empty($_SESSION['validation']['param'])):
         data: formData,
         beforeSend: function () {
           $('#answerBox').find('.validation-msg').remove();
+          $('#file-val').find('.validation-msg').remove();
           $('#answerBox').append('<p class="validation-msg mt-2 mb-1 fw-bold">Question: ' + msg + '</p>');
           var divHeight = $('#answerBox')[0].scrollHeight;
           document.getElementById('answerBox').scrollTo(0, divHeight);

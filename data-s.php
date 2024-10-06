@@ -157,7 +157,8 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
         echo json_encode(['error' => true, 'msg' => 'Please choose a file first']);
         die;
       }
-      $attachments = [['file_id' => $file_id, 'tools' => [['type' => 'code_interpreter']]]];
+      $type = $_POST['type'];
+      $attachments = [['file_id' => $file_id, 'tools' => [['type' => $type]]]];
       $additional_messages[0]['attachments'] = $attachments;
       $stream = $client->threads()->runs()->createStreamed(
               threadId: $tid,
