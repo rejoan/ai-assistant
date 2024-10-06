@@ -47,7 +47,7 @@ if (isset($_POST['submit'])) {
             <?php endif; ?>
 
           </select>
-          <div class="form-text">Created <a class="btn btn-sm btn-dark" href="<?php echo APP_URL; ?>create-file">Files</a> here, will be available as Document. Document required to create a vector store</div>
+          <div class="form-text">Created <a class="btn btn-sm btn-dark" href="<?php echo APP_URL; ?>fops/create-file.php">Files</a> here, will be available as Document. Document required to create a vector store</div>
           <?php if (!empty($_SESSION['validation']['uploaded_file'])): ?>
             <div class="form-text alert alert-danger"><?php echo $_SESSION['validation']['uploaded_file']; ?></div>
           <?php endif; ?>

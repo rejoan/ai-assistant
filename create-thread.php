@@ -181,7 +181,6 @@ $vectors = $vector_list['data'];
     </form>
   </div>
 </div>
-</div>
 <script>
   $(document).ready(function () {
     $('.select2').select2({

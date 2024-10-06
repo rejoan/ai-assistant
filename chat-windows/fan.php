@@ -43,7 +43,7 @@ if (!empty($_SESSION['validation']['param'])):
         </div>
       </div>
       <div class="mb-3 row">
-        <label for="AssistantName" class="col-sm-2 col-form-label">Choose a Document</label>
+        <label for="AssistantName" class="col-sm-2 col-form-label">Choose Document</label>
         <div class="col-sm-10 p-0">
           <select id="doc" class="form-select shadow-none select2" name="doc">
             <option></option>
@@ -62,7 +62,7 @@ if (!empty($_SESSION['validation']['param'])):
         </div>
       </div>
       <div class="mb-3 row">
-        <label class="col-sm-2 col-form-label">Choose File</label>
+        <label class="col-sm-2 col-form-label">Upload File</label>
         <div class="p-0 col-10">
           <div class="input-group">
             <input type="file" id="fsr" class="form-control shadow-none" name="fsr" />
