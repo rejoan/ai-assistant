@@ -58,7 +58,7 @@ if (!empty($_SESSION['validation']['param'])):
             endif;
             ?>
           </select>
-          <div class="form-text">You may choose previous file or upload new file from below</div>
+          <div class="form-text">You may choose a file previously uploaded</div>
         </div>
       </div>
       <div class="mb-3 row">

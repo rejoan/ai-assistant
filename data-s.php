@@ -79,6 +79,12 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
           $key = array_search($runID, array_column($msgs, 'run_id'));
           echo json_encode(['msg' => $msgs[$key]['content']['0']['text']['value']]);
           die;
+        } else {
+          $last_error = (array) $response->response->lastError;
+          if (!empty($last_error)) {
+            echo json_encode(['error' => true, 'msg' => $response->response->status . ': ' . $last_error['code'] . ': ' . $last_error['message']]);
+            die;
+          }
         }
       }
       echo json_encode(['data' => 'asdsa']);
@@ -92,7 +98,18 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
         echo json_encode(['error' => true, 'msg' => 'No assistant available']);
         die;
       }
-      $aid = $assistants[0]['id'];
+      $aid = '';
+      foreach ($assistants as $assistant) {
+        $key = array_search('file_search', array_column($assistant['tools'], 'type'));
+        if ($key !== false) {
+          $aid = $assistant['id'];
+        }
+      }
+      if (empty($aid)) {
+        echo json_encode(['error' => true, 'msg' => 'There are no assistant available for file search']);
+        die;
+      }
+
       $tid = $_POST['tid'];
       $file_id = '';
 
@@ -177,6 +194,12 @@ if (strtolower($_SERVER['HTTP_X_REQUESTED_WITH'] ?? '') === 'xmlhttprequest') {
           $key = array_search($runID, array_column($msgs, 'run_id'));
           echo json_encode(['msg' => $msgs[$key]['content']['0']['text']['value']]);
           die;
+        } else {
+          $last_error = (array) $response->response->lastError;
+          if (!empty($last_error)) {
+            echo json_encode(['error' => true, 'msg' => $response->response->status . ': ' . $last_error['code'] . ': ' . $last_error['message']]);
+            die;
+          }
         }
       }
     }
