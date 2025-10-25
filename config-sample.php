@@ -1,4 +1,8 @@
 <?php
-//first rename this file config-sample.php to config.php
-define('OPENAI_API_KEY', 'your_API_KEY');
+define('OPENAI_API_KEY', 'sdfs');
 define('ENVIROMENT', 'local');
+define('APP_URL', 'http://localhost/ai-assistant/');
+define('HOST', 'localhost');
+define('DB_USER', 'root');
+define('DB_PASS', '');
+define('DB_NAME', 'assistants');
